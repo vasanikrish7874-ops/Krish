@@ -260,19 +260,8 @@
         .from('.nav', { y: -30, opacity: 0, duration: 1 }, .3);
     };
 
-    /* loader: once per session */
-    let seen = false; try { seen = sessionStorage.getItem('kv-seen') === '1'; } catch {}
-    if (seen) { root.classList.add('no-loader'); heroIntro(); }
-    else {
-      lenis.stop();
-      const num = $('#loadNum'), o = { v: 0 };
-      gsap.timeline()
-        .to(o, { v: 100, duration: 1.5, ease: 'power2.inOut', onUpdate: () => { num.textContent = String(Math.round(o.v)).padStart(2, '0'); } })
-        .to('.loader-bar i', { scaleX: 1, duration: 1.5, ease: 'power2.inOut' }, 0)
-        .to('.loader', { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut' }, '+=.15')
-        .add(() => { heroIntro(); lenis.start(); try { sessionStorage.setItem('kv-seen', '1'); } catch {} }, '-=.55')
-        .set('.loader', { display: 'none' });
-    }
+    /* no preloader: play the hero intro straight away */
+    root.classList.add('no-loader'); heroIntro();
 
     /* hero scroll: portrait drifts, copy lifts away */
     gsap.to('.frame img', { yPercent: 10, scale: 1.06, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
@@ -378,3 +367,41 @@
     }
   });
 }
+
+/* ---------- contact form (v6): emails the enquiry via FormSubmit ---------- */
+(() => {
+  const f = document.getElementById('contactForm');
+  if (!f) return;
+  const status = f.querySelector('.cf-status');
+  const btn = f.querySelector('.cf-send');
+  const say = (t, cls) => { status.textContent = t; status.className = 'cf-status ' + (cls || ''); };
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    f.querySelectorAll('.cf-field').forEach(l => l.classList.remove('is-bad'));
+    let ok = true;
+    f.querySelectorAll('[required]').forEach(el => {
+      const v = el.value.trim();
+      const bad = !v || (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+      if (bad) { ok = false; el.closest('.cf-field').classList.add('is-bad'); }
+    });
+    const ref = f.querySelector('[name=reference]');
+    if (ref.value.trim() && !/^https?:\/\//i.test(ref.value.trim())) ref.value = 'https://' + ref.value.trim();
+    if (!ok) { say('Please fill in your name, a valid email and the project details.', 'err'); return; }
+    if (f.querySelector('[name=_honey]').value) return;
+    btn.disabled = true; say('Sending...');
+    const data = Object.fromEntries(new FormData(f).entries());
+    data._replyto = data.email;
+    try {
+      const r = await fetch('https://formsubmit.co/ajax/vasanikrish7874@gmail.com', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data)
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || String(j.success) === 'false') throw new Error(j.message || 'failed');
+      f.reset(); say('Thanks! Your message is in my inbox. I will reply soon.', 'ok');
+    } catch (err) {
+      const body = encodeURIComponent(`Name: ${data.name}\nEmail: ${data.email}\nService: ${data.service}\nBudget: ${data.budget || '-'}\nReference: ${data.reference || '-'}\n\n${data.message}`);
+      say('Could not send right now. Opening your email app instead...', 'err');
+      location.href = `mailto:vasanikrish7874@gmail.com?subject=${encodeURIComponent('Project enquiry from ' + data.name)}&body=${body}`;
+    } finally { btn.disabled = false; }
+  });
+})();

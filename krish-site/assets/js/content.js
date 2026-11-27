@@ -91,17 +91,17 @@ window.KV = {
 
   posts: [
     {
-      slug: "video-hook-first-3-seconds", tag: "Hooks",
+      slug: "video-hook-first-3-seconds", tag: "Short-form",
       title: "How to hook viewers in the first 3 seconds",
       excerpt: "The opening decides if anyone sees the rest. Here is how I build it."
     },
     {
-      slug: "animated-caption-timing", tag: "Captions",
+      slug: "animated-caption-timing", tag: "Short-form",
       title: "Animated captions: timing that feels natural",
       excerpt: "Captions should move with the voice, not race ahead of it."
     },
     {
-      slug: "pacing-retention-cuts", tag: "Pacing",
+      slug: "pacing-retention-cuts", tag: "Short-form",
       title: "Pacing cuts that keep people watching",
       excerpt: "Retention is a rhythm. Every cut either earns attention or spends it."
     },
@@ -111,12 +111,12 @@ window.KV = {
       excerpt: "Software is invisible. Motion makes it easy to see and want."
     },
     {
-      slug: "short-form-vs-long-form-editing", tag: "Formats",
+      slug: "short-form-vs-long-form-editing", tag: "Short-form",
       title: "Short-form vs long-form editing",
       excerpt: "Same footage, different rules. What changes between a Reel and a YouTube video."
     },
     {
-      slug: "how-to-brief-a-video-editor", tag: "Working together",
+      slug: "how-to-brief-a-video-editor", tag: "Hiring",
       title: "How to brief a video editor",
       excerpt: "A good brief saves days. This is what I ask every client for."
     }
