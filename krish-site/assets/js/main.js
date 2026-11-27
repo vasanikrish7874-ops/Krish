@@ -368,7 +368,8 @@
   });
 }
 
-/* ---------- contact form (v6): emails the enquiry via FormSubmit ---------- */
+/* ---------- contact form: emails the enquiry via Web3Forms (stays on page) ---------- */
+const W3F_KEY = 'e00becf5-90db-4c29-95ad-4a4c54c38567';
 (() => {
   const f = document.getElementById('contactForm');
   if (!f) return;
@@ -389,17 +390,27 @@
     if (!ok) { say('Please fill in your name, a valid email and the project details.', 'err'); return; }
     if (f.querySelector('[name=_honey]').value) return;
     btn.disabled = true; say('Sending...');
-    /* Standard FormSubmit POST: most reliable path. FormSubmit sends the visitor back here with ?sent=1 */
-    const next = f.querySelector('[name=_next]') || Object.assign(document.createElement('input'), { type: 'hidden', name: '_next' });
-    next.value = location.origin + location.pathname + '?sent=1#contact';
-    if (!next.parentNode) f.appendChild(next);
-    const rt = f.querySelector('[name=_replyto]') || Object.assign(document.createElement('input'), { type: 'hidden', name: '_replyto' });
-    rt.value = f.querySelector('[name=email]').value.trim();
-    if (!rt.parentNode) f.appendChild(rt);
-    HTMLFormElement.prototype.submit.call(f);
+    const v = n => (f.querySelector(`[name=${n}]`)?.value || '').trim();
+    const payload = {
+      access_key: W3F_KEY,
+      subject: 'New project enquiry from ' + v('name') + ' (krishvasani.com)',
+      from_name: 'krishvasani.com',
+      replyto: v('email'),
+      Name: v('name'), Email: v('email'), Service: v('service'),
+      Budget: v('budget') || '-', Reference: v('reference') || '-', Message: v('message'),
+      botcheck: ''
+    };
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const r = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload), signal: ctl.signal
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.success) throw new Error(j.message || 'failed');
+      f.reset(); say('Message sent! Thanks, I will reply within 24 hours.', 'ok');
+    } catch (err) {
+      say('Could not send right now. Please email vasanikrish7874@gmail.com or WhatsApp +91 78742 39879.', 'err');
+    } finally { clearTimeout(t); btn.disabled = false; }
   });
-  if (/[?&]sent=1/.test(location.search)) {
-    say('Thanks! Your message is in my inbox. I will reply soon.', 'ok');
-    history.replaceState(null, '', location.pathname + '#contact');
-  }
 })();
