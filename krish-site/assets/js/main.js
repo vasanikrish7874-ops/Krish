@@ -389,19 +389,17 @@
     if (!ok) { say('Please fill in your name, a valid email and the project details.', 'err'); return; }
     if (f.querySelector('[name=_honey]').value) return;
     btn.disabled = true; say('Sending...');
-    const data = Object.fromEntries(new FormData(f).entries());
-    data._replyto = data.email;
-    try {
-      const r = await fetch('https://formsubmit.co/ajax/vasanikrish7874@gmail.com', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data)
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || String(j.success) === 'false') throw new Error(j.message || 'failed');
-      f.reset(); say('Thanks! Your message is in my inbox. I will reply soon.', 'ok');
-    } catch (err) {
-      const body = encodeURIComponent(`Name: ${data.name}\nEmail: ${data.email}\nService: ${data.service}\nBudget: ${data.budget || '-'}\nReference: ${data.reference || '-'}\n\n${data.message}`);
-      say('Could not send right now. Opening your email app instead...', 'err');
-      location.href = `mailto:vasanikrish7874@gmail.com?subject=${encodeURIComponent('Project enquiry from ' + data.name)}&body=${body}`;
-    } finally { btn.disabled = false; }
+    /* Standard FormSubmit POST: most reliable path. FormSubmit sends the visitor back here with ?sent=1 */
+    const next = f.querySelector('[name=_next]') || Object.assign(document.createElement('input'), { type: 'hidden', name: '_next' });
+    next.value = location.origin + location.pathname + '?sent=1#contact';
+    if (!next.parentNode) f.appendChild(next);
+    const rt = f.querySelector('[name=_replyto]') || Object.assign(document.createElement('input'), { type: 'hidden', name: '_replyto' });
+    rt.value = f.querySelector('[name=email]').value.trim();
+    if (!rt.parentNode) f.appendChild(rt);
+    HTMLFormElement.prototype.submit.call(f);
   });
+  if (/[?&]sent=1/.test(location.search)) {
+    say('Thanks! Your message is in my inbox. I will reply soon.', 'ok');
+    history.replaceState(null, '', location.pathname + '#contact');
+  }
 })();
