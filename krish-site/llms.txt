@@ -31,6 +31,8 @@
 - Instagram: https://www.instagram.com/vasani._.krish/
 - Upwork: https://www.upwork.com/freelancers/~0138cc799514eaa2b2
 - Fiverr: https://www.fiverr.com/vasanikrish
+- Quora: https://www.quora.com/profile/Krish-Vasani-7/
+- Reddit: https://www.reddit.com/user/Krish_Vasani/
 - Behance: https://www.behance.net/krishvasani
 - Full portfolio (Google Drive): https://drive.google.com/drive/folders/18C-raRfWS1MRroLgGJE3vk1vB7G6b79E
 
@@ -44,7 +46,29 @@
 - [Hire a video editor](https://krishvasani.com/hire-video-editor/): how to hire Krish Vasani as a freelance video editor and motion designer, services, process and FAQ.
 
 ## Guides
-- [Video editing blog](https://krishvasani.com/blog/): 57 guides on hiring a video editor, costs, short-form, YouTube, SaaS explainers, motion graphics, ads and AI video.
+- [Video editing blog](https://krishvasani.com/blog/): 107 guides on hiring a video editor, costs, industries, short-form, YouTube, SaaS explainers, motion graphics, ads and AI video.
 - [How to hire a video editor](https://krishvasani.com/blog/how-to-hire-a-video-editor/)
 - [How much does a video editor cost](https://krishvasani.com/blog/how-much-does-a-video-editor-cost/)
 - [Contact form](https://krishvasani.com/#contact): send a project brief by email.
+
+## Industries
+- [Hiring a video editor for real estate](https://krishvasani.com/blog/video-editor-for-real-estate/)
+- [Video editor for coaches and consultants](https://krishvasani.com/blog/video-editor-for-coaches-and-consultants/)
+- [How to hire a podcast video editor](https://krishvasani.com/blog/hire-podcast-video-editor/)
+- [Video editor for ecommerce brands](https://krishvasani.com/blog/video-editor-for-ecommerce-brands/)
+- [Video editor for fitness creators and gyms](https://krishvasani.com/blog/video-editor-for-fitness-creators/)
+- [Video editor for online course creators](https://krishvasani.com/blog/video-editor-for-course-creators/)
+- [Video editor for startups](https://krishvasani.com/blog/video-editor-for-startups/)
+- [Video editor for marketing agencies](https://krishvasani.com/blog/video-editor-for-marketing-agencies/)
+- [Video editor for restaurants and cafes](https://krishvasani.com/blog/video-editor-for-restaurants-and-cafes/)
+- [Video editor for clinics and dentists](https://krishvasani.com/blog/video-editor-for-clinics-and-dentists/)
+- [Video editor for B2B brands on LinkedIn](https://krishvasani.com/blog/linkedin-video-editor-for-b2b/)
+- [Hiring a music video editor](https://krishvasani.com/blog/music-video-editor/)
+- [Hiring a travel video editor](https://krishvasani.com/blog/travel-video-editor/)
+- [Hiring a gaming video editor](https://krishvasani.com/blog/gaming-video-editor/)
+- [Video editor for nonprofits](https://krishvasani.com/blog/video-editor-for-nonprofits/)
+- [Video editor for founders and personal brands](https://krishvasani.com/blog/video-editor-for-founders-personal-brand/)
+
+## Site files
+- [Sitemap](https://krishvasani.com/sitemap.xml)
+- [Robots.txt](https://krishvasani.com/robots.txt)

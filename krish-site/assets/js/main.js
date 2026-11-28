@@ -253,6 +253,7 @@
         .from('#heroTitle .wi', { yPercent: 110, duration: 1.2, stagger: .08 }, '-=.6')
         .from('.hero-sub, .hero-lede', { y: 24, opacity: 0, duration: 1, stagger: .1 }, '-=.9')
         .from('.hero-cta .btn', { y: 20, opacity: 0, duration: .9, stagger: .08 }, '-=.8')
+        .from('.hero-proof li', { y: 16, opacity: 0, duration: .8, stagger: .08 }, '-=.6')
         .from('.frame', { clipPath: 'inset(100% 0 0 0 round 28px)', duration: 1.4, ease: 'expo.inOut' }, .1)
         .from('.frame img', { scale: 1.25, yPercent: 8, duration: 1.8 }, .4)
         .from('.halo', { opacity: 0, scale: .6, duration: 2 }, .4)
@@ -265,7 +266,7 @@
 
     /* hero scroll: portrait drifts, copy lifts away */
     gsap.to('.frame img', { yPercent: 10, scale: 1.06, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.to('.hero-copy', { y: -80, opacity: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: '30% top', end: 'bottom top', scrub: true } });
+    gsap.fromTo('.hero-copy > *', { y: 0, opacity: 1 }, { y: -80, opacity: .2, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '.hero', start: '30% top', end: 'bottom top', scrub: true } });
     gsap.to('.halo', { scale: 1.3, opacity: .4, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
 
     /* nebula moves subtly with the page */
