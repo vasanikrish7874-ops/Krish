@@ -377,6 +377,11 @@ const W3F_KEY = 'e00becf5-90db-4c29-95ad-4a4c54c38567';
   const status = f.querySelector('.cf-status');
   const btn = f.querySelector('.cf-send');
   const say = (t, cls) => { status.textContent = t; status.className = 'cf-status ' + (cls || ''); };
+  /* arriving from a service page (?service=saas#contact): preselect that service */
+  const SVC = { short: 'Short-form video editing', motion: 'Motion graphics', saas: 'SaaS or product video', ugc: 'UGC or ad creatives', corporate: 'Corporate or event video', ai: 'AI video' };
+  const want = SVC[new URLSearchParams(location.search).get('service')];
+  const sel = f.querySelector('[name=service]');
+  if (want && sel && [...sel.options].some(o => o.value === want || o.text === want)) sel.value = want;
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     f.querySelectorAll('.cf-field').forEach(l => l.classList.remove('is-bad'));

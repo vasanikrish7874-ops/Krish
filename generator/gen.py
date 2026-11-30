@@ -378,42 +378,71 @@ for m in re.finditer(r'\{ id: "([\w-]{11})", t: "([^"]+)",\s+type: "(\w+)"(, v: 
     VIDS.append(dict(id=m.group(1), t=m.group(2), type=m.group(3), v=bool(m.group(4)), d=int(m.group(5))))
 KIND = {"saas": "SaaS animation", "motion": "Motion graphics", "short": "Short-form edit", "long": "Long-form edit", "ai": "AI video", "ugc": "UGC ad", "event": "Event promo", "game": "Game promo"}
 def mmss(n): return f"{n//60}:{n%60:02d}"
+SVC_SLUGS = {sv["slug"] for sv in SERVICES}
+LINK_RE = re.compile(r"\[([^\]]+)\]\(((?:blog|services)/([a-z0-9-]+)/)\)")
+def rich(text, p):
+    """Escape text, then turn [anchor](blog/slug/) markup into links. Targets must be live pages."""
+    def rep(m):
+        kind, slug = m.group(2).split("/")[0], m.group(3)
+        assert (slug in LIVE) if kind == "blog" else (slug in SVC_SLUGS), ("link target is not a live page", m.group(2))
+        return f'<a href="{p}{m.group(2)}">{m.group(1)}</a>'
+    return LINK_RE.sub(rep, E(text))
+def plain(text):
+    return LINK_RE.sub(lambda m: m.group(1), text)
+_rv = re.search(r'\{ quote: "([^"]+)",\s+name: "([^"]+)", role: "([^"]+)", source: "([^"]+)"', cjs)
+REVIEW = dict(quote=_rv.group(1), name=_rv.group(2), role=_rv.group(3), source=_rv.group(4)) if _rv else None
+VBYID = {v["id"]: v for v in VIDS}
+WA = "https://wa.me/917874239879"
 for sv in SERVICES:
     p = "../../"
     url = f"{BASE}services/{sv['slug']}/"
-    vids = [v for v in VIDS if v["type"] in sv["cats"]]
-    vids = vids[:6] if len(vids) >= 6 else (vids[:3] if len(vids) >= 3 else vids)
+    if sv.get("examples"):
+        assert all(i in VBYID for i in sv["examples"]), ("unknown example video", sv["slug"])
+        vids = [VBYID[i] for i in sv["examples"]]
+    else:
+        vids = [v for v in VIDS if v["type"] in sv["cats"]][:6]
     cards = "".join(f'''<li class="card"><a class="card-btn" href="{'https://www.youtube.com/shorts/' if v['v'] else 'https://www.youtube.com/watch?v='}{v['id']}" rel="noopener" target="_blank" aria-label="Watch {E(v['t'])} on YouTube"><span class="poster{' is-v' if v['v'] else ''}">{'<img class="blur" src="'+p+'assets/img/work/'+v['id']+'.webp" alt="" loading="lazy">' if v['v'] else ''}<img class="th" src="{p}assets/img/work/{v['id']}.webp" alt="{E(v['t'])}, {KIND[v['type']]} by Krish Vasani" loading="lazy"><span class="p-play" aria-hidden="true"></span></span><span class="card-meta"><b>{E(v['t'])}</b><span>{mmss(v['d'])} · {KIND[v['type']]}</span></span></a></li>''' for v in vids)
     _g = [next(po for po in POSTS if po["slug"] == s) for s in sv.get("guides", [])]
     guides_nav = (f'<nav class="svc-more" aria-label="Related guides"><h2>Related guides</h2><ul>' + "".join(f'<li><a href="{p}blog/{g["slug"]}/">{E(g["h1"])} <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>' for g in _g) + '</ul></nav>') if _g else ""
     others = "".join(f'<li><a href="{p}services/{o["slug"]}/">{E(o["name"])} <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>' for o in SERVICES if o is not sv)
+    start = f'{p}?service={sv["key"]}#contact'
     schema = {"@context": "https://schema.org", "@graph": [
-        {"@type": "Service", "@id": url + "#service", "name": sv["name"], "serviceType": sv["name"], "description": sv["desc"], "url": url,
-         "provider": AUTHOR, "areaServed": {"@type": "Place", "name": "Worldwide"}},
+        {"@type": "Service", "@id": url + "#service", "name": sv["h1"][0].upper() + sv["h1"][1:], "serviceType": sv["name"], "description": sv["desc"], "url": url,
+         "image": BASE + "assets/img/og-share.jpg", "provider": AUTHOR, "areaServed": {"@type": "Place", "name": "Worldwide"}},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": BASE},
-            {"@type": "ListItem", "position": 2, "name": "Services", "item": BASE + "#services"},
+            {"@type": "ListItem", "position": 2, "name": "Hire a video editor", "item": BASE + "hire-video-editor/"},
             {"@type": "ListItem", "position": 3, "name": sv["name"], "item": url}]},
-        {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in sv["faq"]]}]}
+        {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": plain(a)}} for q, a in sv["faq"]]}]}
+    review = ""
+    if sv.get("review") and REVIEW:
+        review = f'''<section class="svc-box reveal svc-solo" aria-labelledby="rvT"><h2 id="rvT">What a client said</h2><blockquote class="svc-quote"><p>{E(REVIEW["quote"])}</p><footer>{E(REVIEW["name"])}, {E(REVIEW["role"])} ({E(REVIEW["source"])} review)</footer></blockquote></section>'''
+    steps = "".join(f"<li><b>{E(h)}.</b> {E(t)}</li>" for h, t in sv["process"])
+    approach = "".join(f"<p>{rich(x, p)}</p>" for x in sv["approach"])
     page = head(p, f'{sv["title"]} | Krish Vasani', sv["desc"], url, schema, "website") + nav(p, "Services") + f'''
 <main id="main" class="article-wrap svc">
   <div class="article">
-    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{p}">Home</a></li><li><a href="{p}#services">Services</a></li><li aria-current="page">{E(sv["name"])}</li></ol></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{p}">Home</a></li><li><a href="{p}hire-video-editor/">Hire a video editor</a></li><li aria-current="page">{E(sv["name"])}</li></ol></nav>
     <header class="art-head">
       <span class="post-tag">Service</span>
-      <h1>{E(sv["name"])}</h1>
+      <h1>{E(sv["h1"][0].upper() + sv["h1"][1:])}</h1>
       <p class="art-lede">{E(sv["lede"])}</p>
-      <div class="hero-cta"><a class="btn" href="{p}#hire">Hire me <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="#examples">See examples</a></div>
+      <div class="hero-cta"><a class="btn" href="{start}">Start a project <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="#examples">See examples</a></div>
     </header>
     <aside class="answer" aria-label="In short"><b>In short</b><p>{E(sv["answer"])}</p></aside>
+    <section class="svc-box reveal svc-solo" aria-labelledby="apT"><h2 id="apT">{E(sv["approach_h"])}</h2><div class="svc-text">{approach}</div></section>
     <div class="svc-cols">
       <section class="svc-box reveal" aria-labelledby="get"><h2 id="get">What you get</h2><ul class="art-list">{"".join(f"<li>{E(x)}</li>" for x in sv["get"])}</ul></section>
-      <section class="svc-box reveal" aria-labelledby="for"><h2 id="for">Good for</h2><ul class="art-list">{"".join(f"<li>{E(x)}</li>" for x in sv["for"])}</ul></section>
+      <section class="svc-box reveal" aria-labelledby="for"><h2 id="for">Who it is for</h2><ul class="art-list">{"".join(f"<li>{E(x)}</li>" for x in sv["for"])}</ul></section>
+      <section class="svc-box reveal" aria-labelledby="fmt"><h2 id="fmt">Formats I deliver</h2><ul class="art-list">{"".join(f"<li>{E(x)}</li>" for x in sv["formats"])}</ul></section>
+      <section class="svc-box reveal" aria-labelledby="need"><h2 id="need">What I need from you</h2><ul class="art-list">{"".join(f"<li>{E(x)}</li>" for x in sv["need"])}</ul></section>
     </div>
-    <section class="svc-ex" id="examples" aria-labelledby="exT"><h2 id="exT">Examples</h2><ul class="work-grid">{cards}</ul></section>
-    <section class="faq svc-faq" aria-labelledby="fq"><h2 id="fq">Questions</h2><div class="faq-list">{"".join(f"<details><summary>{E(q)}</summary><p>{E(a)}</p></details>" for q, a in sv["faq"])}</div></section>
-    <section class="art-cta"><h2>Need {E(sv["name"].lower())}?</h2><p>Tell me about your project and I'll reply with a plan.</p><div class="hero-cta"><a class="btn" href="{p}#hire">Hire me <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="{p}#work">See all work</a></div></section>
+    <section class="svc-box reveal svc-solo" aria-labelledby="howT"><h2 id="howT">How a project works</h2><ol class="art-list">{steps}</ol></section>
+    <section class="svc-ex" id="examples" aria-labelledby="exT"><h2 id="exT">{E(sv["examples_h"])}</h2><p class="svc-note">Real projects from my portfolio. Each card opens the video on YouTube.</p><ul class="work-grid">{cards}</ul></section>
+    {review}
+    <section class="faq svc-faq" aria-labelledby="fq"><h2 id="fq">{E(sv["faq_h"])}</h2><div class="faq-list">{"".join(f"<details><summary>{E(q)}</summary><p>{rich(a, p)}</p></details>" for q, a in sv["faq"])}</div></section>
     {guides_nav}
+    <section class="art-cta"><h2>{E(sv["cta_h"])}</h2><p>{E(sv["cta_p"])}</p><p class="svc-trust">100% Job Success on Upwork, 5.0 rating from 3 reviews. Working with clients worldwide from Rajkot, India.</p><div class="hero-cta"><a class="btn" href="{start}">Start a project <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="{WA}" target="_blank" rel="noopener">WhatsApp me</a></div></section>
     <nav class="svc-more" aria-label="Other services"><h2>Other services</h2><ul>{others}</ul></nav>
   </div>
 </main>
@@ -483,7 +512,8 @@ open(f"{SITE}/hire-video-editor/index.html", "w").write(page)
 
 # ---------- sitemap ----------
 LM = "2026-11-28"
-urls = [(BASE, "1.0", "weekly", LM), (BASE + "hire-video-editor/", "0.95", "monthly", LM)] + [(f"{BASE}services/{sv['slug']}/", "0.9", "monthly", LM) for sv in SERVICES] + [(BASE + "blog/", "0.8", "weekly", LM)] + [(f"{BASE}blog/{po['slug']}/", "0.7", "monthly", po["date"]) for po in POSTS]
+SERVICES_LM = "2026-11-30"  # Phase 2 service page update
+urls = [(BASE, "1.0", "weekly", LM), (BASE + "hire-video-editor/", "0.95", "monthly", LM)] + [(f"{BASE}services/{sv['slug']}/", "0.9", "monthly", SERVICES_LM) for sv in SERVICES] + [(BASE + "blog/", "0.8", "weekly", LM)] + [(f"{BASE}blog/{po['slug']}/", "0.7", "monthly", po["date"]) for po in POSTS]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
     f"  <url><loc>{u}</loc><lastmod>{lm}</lastmod><changefreq>{c}</changefreq><priority>{pr}</priority></url>\n" for u, pr, c, lm in urls) + "</urlset>\n"
 open(f"{SITE}/sitemap.xml", "w").write(sm)

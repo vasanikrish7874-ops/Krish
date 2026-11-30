@@ -703,3 +703,18 @@ p{margin:0;text-wrap:pretty}
 @media (max-width:380px){.hero-proof{gap:16px 22px}.hero-proof span{font-size:13px}}
 @media (max-width:600px){.hero-proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.hero-proof strong{font-size:26px}.hero-proof span{font-size:12.5px;line-height:1.35}}
 @media (max-width:380px){.hero .hero-sub{font-size:4.4vw;white-space:nowrap}.hero .hero-sub i{margin:0 3px}}
+/* Phase 2: service page sections and visible in-text links */
+.svc-solo{margin-bottom:clamp(44px,5vw,72px)}
+.svc-text p{font-size:18px;line-height:1.75;color:#cfd5e6;margin-bottom:14px;max-width:72ch}
+.svc-text p:last-child{margin-bottom:0}
+.svc-box ol.art-list li b{color:var(--ink)}
+.svc-note{color:var(--mute);margin:-6px 0 22px}
+.svc-quote p{font-size:19px;line-height:1.7;color:var(--ink);margin-bottom:12px}
+.svc-quote footer{color:var(--mute);font-size:15px;font-weight:600}
+.svc-trust{font-size:14px;font-weight:600}
+.art-body p a,.art-body li a,.svc-text a,.faq details p a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:3px;transition:color .2s}
+.art-body p a:hover,.art-body li a:hover,.svc-text a:hover,.faq details p a:hover{color:var(--acc)}
+@media (max-width:600px){.svc-text p{font-size:17px}}
+/* fix: the homepage hero's grid-area on .hero-cta must not apply inside page headers (service + hire pages) */
+.art-head .hero-cta{grid-area:auto}
+.svc .art-head h1{font-size:clamp(36px,4.8vw,64px)}
