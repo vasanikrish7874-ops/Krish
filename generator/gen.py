@@ -1,0 +1,495 @@
+import re, json, html, os
+from posts import POSTS as OLD
+from posts_a import POSTS_A
+from posts_b import POSTS_B
+from posts_c import POSTS_C
+from posts_d import POSTS_D
+from posts_e import POSTS_E
+from posts_f import POSTS_F
+from posts_g import POSTS_G
+from posts_h import POSTS_H
+from posts_i import POSTS_I
+from posts_j import POSTS_J
+for _p in OLD: _p.setdefault("date", "2026-11-23")
+NEW = POSTS_A + POSTS_B + POSTS_C + POSTS_D + POSTS_E
+for _p in NEW: _p.setdefault("date", "2026-11-27")
+NEW2 = POSTS_F + POSTS_G + POSTS_H + POSTS_I + POSTS_J
+for _p in NEW2: _p.setdefault("date", "2026-11-28")
+POSTS = NEW + NEW2 + OLD
+_seen = set()
+for _p in POSTS:
+    assert _p["slug"] not in _seen, _p["slug"]; _seen.add(_p["slug"])
+
+# ---------- Phase 1 (2026-11-30): consolidation, redirects, internal links ----------
+# Merged posts: their source text stays in posts*.py, but no page, card, related link or sitemap entry
+# is generated for them. vercel.json must hold the same map as permanent (308) redirects.
+REDIRECTS = {
+    "freelance-video-editor-rates-2026": "how-much-does-a-video-editor-cost",
+    "affordable-video-editing-what-you-get": "video-editing-packages-explained",
+    "caption-styles-for-short-form": "animated-caption-timing",
+    "motion-graphics-for-saas": "saas-explainer-video-guide",
+}
+ALL_POSTS = POSTS
+POSTS = [_p for _p in ALL_POSTS if _p["slug"] not in REDIRECTS]
+LIVE = {_p["slug"] for _p in POSTS}
+assert all(src in _seen for src in REDIRECTS), "unknown redirect source"
+assert all(dst in LIVE for dst in REDIRECTS.values()), "redirect target must be a live post"
+
+# One contextual link per post: (exact phrase already in the post body, target path). The phrase is
+# escaped like all other text; only that first match is wrapped in <a>. No new words are added.
+INLINE_LINKS = {
+    "hire-short-form-video-editor": ("short-form editing", "services/short-form-video-editing/"),
+    "reels-vs-tiktok-vs-youtube-shorts-editing": ("one master edit", "services/short-form-video-editing/"),
+    "tiktok-video-editing-tips": ("brand videos", "services/short-form-video-editing/"),
+    "youtube-shorts-editing-guide": ("Reframe horizontal footage to vertical", "services/short-form-video-editing/"),
+    "instagram-reels-for-business": ("A simple Reel every week", "services/short-form-video-editing/"),
+    "short-form-content-plan-for-brands": ("short-form editor", "services/short-form-video-editing/"),
+    "video-hook-first-3-seconds": ("I edit the opening last", "services/short-form-video-editing/"),
+    "repurpose-podcast-into-shorts": ("Animated captions", "services/short-form-video-editing/"),
+    "hire-motion-graphics-designer": ("motion graphics", "services/motion-graphics/"),
+    "motion-graphics-vs-animation": ("motion graphics", "services/motion-graphics/"),
+    "motion-graphics-templates-vs-custom": ("Custom work", "services/motion-graphics/"),
+    "kinetic-typography-guide": ("motion graphics", "services/motion-graphics/"),
+    "logo-animation-guide": ("Motion that grows from the logo", "services/motion-graphics/"),
+    "data-visualization-motion-graphics": ("Movement shows change", "services/motion-graphics/"),
+    "explainer-video-animation-styles": ("Kinetic typography", "services/motion-graphics/"),
+    "saas-explainer-video-guide": ("animated UI", "services/saas-video-editing/"),
+    "saas-onboarding-videos": ("first task walkthrough", "services/saas-video-editing/"),
+    "feature-release-videos": ("Animated UI highlights", "services/saas-video-editing/"),
+    "product-demo-video-tips": ("recreate the cursor movement", "services/saas-video-editing/"),
+    "app-promo-video-guide": ("Animate screen changes", "services/saas-video-editing/"),
+    "product-launch-video-checklist": ("Main video for the website and announcement", "services/saas-video-editing/"),
+    "ugc-ad-editing-guide": ("UGC", "services/ugc-ad-creative-editing/"),
+    "hook-variations-for-ad-testing": ("The editor swaps only the opening", "services/ugc-ad-creative-editing/"),
+    "video-ad-creative-tips": ("Several creatives", "services/ugc-ad-creative-editing/"),
+    "ecommerce-product-video-ads": ("several openings, two or three lengths", "services/ugc-ad-creative-editing/"),
+    "video-editor-for-ecommerce-brands": ("UGC", "services/ugc-ad-creative-editing/"),
+    "youtube-ads-editing": ("Show the product solving it", "services/ugc-ad-creative-editing/"),
+    "corporate-video-editing-tips": ("corporate videos", "services/corporate-video-editing/"),
+    "event-recap-video-editing": ("A main recap for YouTube or the website", "services/corporate-video-editing/"),
+    "testimonial-video-editing": ("strongest quotes", "services/corporate-video-editing/"),
+    "webinar-to-short-clips": ("Reframe speakers and slides", "services/corporate-video-editing/"),
+    "linkedin-video-editor-for-b2b": ("Event recaps", "services/corporate-video-editing/"),
+    "ai-video-editing-workflow": ("AI tools", "services/ai-video/"),
+    "ai-generated-video-ads": ("turn AI clips into an ad", "services/ai-video/"),
+    "ai-avatar-videos-for-business": ("AI-generated", "services/ai-video/"),
+    "ai-b-roll-generation": ("AI-generated", "services/ai-video/"),
+    "ai-tools-video-editors-use": ("Generating concept shots", "services/ai-video/"),
+    "ai-video-editor-vs-human-editor": ("AI tools", "services/ai-video/"),
+}
+# Pinned "Keep reading" cross-links (filled up to 3 by the usual tag rule).
+RELATED = {
+    "freelance-video-editor-vs-agency": ["in-house-vs-freelance-video-editor", "outsource-video-editing-guide", "fiverr-vs-upwork-vs-direct-video-editor"],
+    "in-house-vs-freelance-video-editor": ["freelance-video-editor-vs-agency", "outsource-video-editing-guide", "fiverr-vs-upwork-vs-direct-video-editor"],
+    "outsource-video-editing-guide": ["freelance-video-editor-vs-agency", "in-house-vs-freelance-video-editor", "fiverr-vs-upwork-vs-direct-video-editor"],
+    "fiverr-vs-upwork-vs-direct-video-editor": ["freelance-video-editor-vs-agency", "in-house-vs-freelance-video-editor", "outsource-video-editing-guide"],
+    "hire-podcast-video-editor": ["podcast-video-editing-guide", "repurpose-podcast-into-shorts"],
+    "podcast-video-editing-guide": ["hire-podcast-video-editor", "repurpose-podcast-into-shorts"],
+    "repurpose-podcast-into-shorts": ["hire-podcast-video-editor", "podcast-video-editing-guide"],
+    "reels-vs-tiktok-vs-youtube-shorts-editing": ["tiktok-video-editing-tips", "youtube-shorts-editing-guide", "instagram-reels-for-business", "best-video-length-for-reels"],
+    "tiktok-video-editing-tips": ["reels-vs-tiktok-vs-youtube-shorts-editing"],
+    "youtube-shorts-editing-guide": ["reels-vs-tiktok-vs-youtube-shorts-editing"],
+    "instagram-reels-for-business": ["reels-vs-tiktok-vs-youtube-shorts-editing"],
+    "best-video-length-for-reels": ["reels-vs-tiktok-vs-youtube-shorts-editing"],
+    "video-editor-for-ecommerce-brands": ["ecommerce-product-video-ads"],
+    "ecommerce-product-video-ads": ["video-editor-for-ecommerce-brands"],
+    "youtube-video-editing-workflow": ["youtube-video-editing-checklist"],
+    "youtube-video-editing-checklist": ["youtube-video-editing-workflow"],
+    "pacing-retention-cuts": ["youtube-retention-editing"],
+    "youtube-retention-editing": ["pacing-retention-cuts"],
+    "video-hook-first-3-seconds": ["hook-variations-for-ad-testing"],
+    "hook-variations-for-ad-testing": ["video-hook-first-3-seconds"],
+    "motion-graphics-vs-animation": ["motion-graphics-templates-vs-custom"],
+    "motion-graphics-templates-vs-custom": ["motion-graphics-vs-animation"],
+    "video-editor-portfolio-2026": ["video-editor-portfolio-what-to-look-for"],
+    "video-editor-portfolio-what-to-look-for": ["video-editor-portfolio-2026"],
+    "monthly-video-editing-retainer": ["how-much-does-a-video-editor-cost"],
+    "how-much-does-a-video-editor-cost": ["monthly-video-editing-retainer"],
+    "short-form-content-plan-for-brands": ["instagram-reels-for-business"],
+}
+for _s, _rel in RELATED.items():
+    assert _s in LIVE and all(_r in LIVE for _r in _rel), ("related must use live posts", _s)
+HERE = os.path.dirname(os.path.abspath(__file__))
+SITE = os.path.abspath(os.environ.get("KRISH_SITE", os.path.join(HERE, "..", "krish-site")))
+BASE = "https://krishvasani.com/"
+DATE = "2026-11-23"
+import datetime as _dt
+def nice_date(d):
+    return _dt.date.fromisoformat(d).strftime("%b %d, %Y").replace(" 0", " ")
+ASSET_V = "20261130a"
+from sprite_data import SPRITE_SVG as SPRITE  # same content as sprite.svg, stored as a Python string
+E = html.escape
+
+home = open(f"{SITE}/index.html").read()
+LOGO = re.search(r'<svg viewBox="0 0 64 64" width="38".*?</svg>', home, re.S).group(0)
+
+SOCIALS = [
+  ("wa", "WhatsApp", "https://wa.me/917874239879"),
+  ("li", "LinkedIn", "https://www.linkedin.com/in/vasanikrish"),
+  ("ig", "Instagram", "https://www.instagram.com/vasani._.krish/"),
+  ("be", "Behance", "https://www.behance.net/krishvasani"),
+  ("yt", "YouTube", "https://www.youtube.com/@KrishInstinctEdits"),
+  ("up", "Upwork", "https://www.upwork.com/freelancers/~0138cc799514eaa2b2"),
+  ("fv", "Fiverr", "https://www.fiverr.com/vasanikrish"),
+  ("qu", "Quora", "https://www.quora.com/profile/Krish-Vasani-7/"),
+  ("rd", "Reddit", "https://www.reddit.com/user/Krish_Vasani/"),
+]
+def icons(cls="socials"):
+    li = "".join(f'<li><a class="soc soc-{k}" href="{u}" rel="noopener me" target="_blank" aria-label="{n}" title="{n}"><svg aria-hidden="true"><use href="#i-{k}"/></svg></a></li>' for k, n, u in SOCIALS)
+    return f'<ul class="{cls}">{li}</ul>'
+
+FOOT_COLS = [
+  ("Hire", [("hire-video-editor/", "Hire a video editor"), ("blog/how-to-hire-a-video-editor/", "How to hire an editor"), ("blog/how-much-does-a-video-editor-cost/", "Video editing cost"), ("#contact", "Contact")]),
+  ("Services", [("services/short-form-video-editing/", "Short-form editing"), ("services/motion-graphics/", "Motion graphics"), ("services/saas-video-editing/", "SaaS videos"), ("services/ugc-ad-creative-editing/", "UGC ad editing"), ("services/ai-video/", "AI video"), ("services/corporate-video-editing/", "Corporate videos")]),
+  ("Guides", [("blog/", "All articles"), ("blog/#t-hiring", "Hiring guides"), ("blog/#t-short-form", "Short-form tips"), ("blog/#t-youtube", "YouTube editing"), ("blog/#t-motion", "Motion design")]),
+]
+def footer(p):
+    cols = ""
+    for head, links in FOOT_COLS:
+        items = "".join(f'<li><a href="{p + u}">{t}</a></li>' for u, t in links)
+        cols += f'<div class="foot-col"><p class="foot-h">{head}</p><ul>{items}</ul></div>'
+    return f'''<footer class="footer">
+  <div class="foot-top">
+    <a class="logo" href="{p or "#top"}" aria-label="Krish Vasani, home">{LOGO}<span>Krish Vasani</span></a>
+    {icons()}
+  </div>
+  <nav class="foot-cols" aria-label="Footer">{cols}</nav>
+  <p class="foot-name" aria-hidden="true">KRISH VASANI</p>
+  <div class="foot-bottom">
+    <p>Freelance video editor and motion designer. Based in Rajkot, India. Working worldwide.</p>
+    <p>© 2026 Krish Vasani</p>
+  </div>
+</footer>'''
+
+def nav(p, active=""):
+    links = [("Work", f"{p}#work"), ("Services", f"{p}#services"), ("Process", f"{p}#process"), ("Blog", f"{p}blog/"), ("FAQ", f"{p}#faq")]
+    ACT = ' class="is-active" aria-current="page"'
+    lis = "".join(f'<li><a href="{h}"{ACT if t == active else ""}>{t}</a></li>' for t, h in links)
+    mob = "".join(f'<a href="{h}">{t}</a>' for t, h in links)
+    return f'''<header class="nav is-scrolled" id="top">
+  <a class="logo" href="{p}" aria-label="Krish Vasani, home">{LOGO}<span>Krish Vasani</span></a>
+  <nav aria-label="Main"><ul class="nav-links">{lis}</ul></nav>
+  <a class="btn btn-sm" href="{p}#hire">Hire me</a>
+  <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span></button>
+</header>
+<div class="mobile-menu" id="mobileMenu" hidden>{mob}<a href="{p}#hire">Hire me</a></div>'''
+
+def head(p, title, desc, url, schema, ogtype="article"):
+    return f'''<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{E(title)}</title>
+<meta name="description" content="{E(desc)}">
+<link rel="canonical" href="{url}">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="Krish Vasani">
+<meta name="theme-color" content="#070b1a">
+<meta property="og:type" content="{ogtype}">
+<meta property="og:site_name" content="Krish Vasani">
+<meta property="og:title" content="{E(title)}">
+<meta property="og:description" content="{E(desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{BASE}assets/img/og-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="Krish Vasani, freelance video editor and motion designer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{E(title)}">
+<meta name="twitter:description" content="{E(desc)}">
+<meta name="twitter:image" content="{BASE}assets/img/og-share.jpg">
+<link rel="icon" href="{p}favicon.ico" sizes="48x48">
+<link rel="icon" href="{p}favicon-96x96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="{p}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{p}apple-touch-icon.png">
+<link rel="manifest" href="{p}site.webmanifest">
+<link rel="preload" href="{p}assets/fonts/intertight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{p}assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{p}assets/css/style.css?v={ASSET_V}">
+<script>document.documentElement.classList.add("js")</script>
+<script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
+</head>
+<body class="sub">
+<a class="skip" href="#main">Skip to content</a>
+{SPRITE}
+<div class="sub-bg" aria-hidden="true"></div>
+<div class="playhead" aria-hidden="true"><i></i></div>
+'''
+
+AUTHOR = {"@type": "Person", "@id": BASE + "#person", "name": "Krish Vasani", "url": BASE}
+
+def linkify(text, link, p):
+    """Escape text, then wrap the first whole-phrase match of link[0] in an internal link (once per post)."""
+    out = E(text)
+    if not link or link["done"]:
+        return out
+    m = re.search(r"(?<![\w-])" + re.escape(E(link["phrase"])) + r"(?![\w-])", out)
+    if not m:
+        return out
+    link["done"] = True
+    return out[:m.start()] + f'<a href="{p}{link["href"]}">{m.group(0)}</a>' + out[m.end():]
+
+def block(b, link=None, p=""):
+    if isinstance(b, list):
+        return "<ul class=\"art-list\">" + "".join(f"<li>{linkify(x, link, p)}</li>" for x in b) + "</ul>"
+    return f"<p>{linkify(b, link, p)}</p>"
+
+def slugify(s): return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+
+# ---------- post pages ----------
+for i, po in enumerate(POSTS):
+    p = "../../"
+    url = f"{BASE}blog/{po['slug']}/"
+    words = sum(len((x if isinstance(x, str) else " ".join(x)).split()) for _, bs in po["sections"] for x in bs) + len(po["answer"].split())
+    mins = max(2, round(words / 220))
+    schema = {"@context": "https://schema.org", "@graph": [
+        {"@type": "BlogPosting", "@id": url + "#article", "headline": po["title"], "description": po["desc"], "url": url,
+         "mainEntityOfPage": url, "datePublished": po["date"], "dateModified": po["date"], "author": AUTHOR, "publisher": AUTHOR,
+         "image": BASE + "assets/img/og-share.jpg", "inLanguage": "en", "wordCount": words, "articleSection": po["tag"],
+         "isPartOf": {"@type": "Blog", "@id": BASE + "blog/#blog", "name": "Notes on editing"}},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": BASE},
+            {"@type": "ListItem", "position": 2, "name": "Blog", "item": BASE + "blog/"},
+            {"@type": "ListItem", "position": 3, "name": po["h1"], "item": url}]}]}
+    toc = "".join(f'<li><a href="#{slugify(h)}">{E(h)}</a></li>' for h, _ in po["sections"])
+    link = None
+    if po["slug"] in INLINE_LINKS:
+        _ph, _href = INLINE_LINKS[po["slug"]]
+        assert _href.startswith("services/") and os.path.isdir(f"{SITE}/{_href}") or _href[5:-1] in LIVE, ("bad link target", _href)
+        link = {"phrase": _ph, "href": _href, "done": False}
+    body = "".join(f'<h2 id="{slugify(h)}">{E(h)}</h2>' + "".join(block(b, link, p) for b in bs) for h, bs in po["sections"])
+    assert link is None or link["done"], ("inline link phrase not found", po["slug"], link)
+    same = [r for r in POSTS if r["tag"] == po["tag"] and r is not po]
+    rest = [POSTS[(i + k) % len(POSTS)] for k in range(1, len(POSTS))]
+    related = [r for r in POSTS if r["slug"] in RELATED.get(po["slug"], [])]
+    related.sort(key=lambda r: RELATED[po["slug"]].index(r["slug"]))
+    for r in same + rest:
+        if len(related) >= 3: break
+        if r is not po and r not in related: related.append(r)
+    rel = "".join(f'<li class="post"><a href="{p}blog/{r["slug"]}/"><span class="post-tag">{E(r["tag"])}</span><h3>{E(r["h1"])}</h3><p>{E(r["lede"])}</p><span class="post-more">Read <span aria-hidden="true">→</span></span></a></li>' for r in related)
+    page = head(p, f'{po["title"]} | Krish Vasani', po["desc"], url, schema) + nav(p, "Blog") + f'''
+<main id="main" class="article-wrap">
+  <article class="article">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{p}">Home</a></li><li><a href="{p}blog/">Blog</a></li><li aria-current="page">{E(po["tag"])}</li></ol></nav>
+    <header class="art-head">
+      <span class="post-tag">{E(po["tag"])}</span>
+      <h1>{E(po["h1"])}</h1>
+      <p class="art-lede">{E(po["lede"])}</p>
+      <p class="art-meta"><span>By Krish Vasani</span><span>{mins} min read</span><time datetime="{po["date"]}">{nice_date(po["date"])}</time></p>
+    </header>
+    <aside class="answer" aria-label="Quick answer"><b>Quick answer</b><p>{E(po["answer"])}</p></aside>
+    <div class="art-grid">
+      <nav class="toc" aria-label="On this page"><b>On this page</b><ol>{toc}</ol></nav>
+      <div class="art-body">
+        {body}
+        <section class="takeaways" aria-labelledby="tk"><h2 id="tk">Key takeaways</h2><ul>{"".join(f"<li>{E(t)}</li>" for t in po["takeaways"])}</ul></section>
+        <section class="art-cta"><h2>Need an editor who does this for you?</h2><p>I edit short-form, motion graphics, SaaS and ad videos for clients worldwide.</p><div class="hero-cta"><a class="btn" href="{p}#hire">Hire me <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="{p}#work">See the work</a></div></section>
+      </div>
+    </div>
+  </article>
+  <section class="related" aria-labelledby="relT"><h2 id="relT">Keep reading</h2><ul class="blog-grid">{rel}</ul></section>
+</main>
+{footer(p)}
+<script src="{p}assets/js/blog.js?v={ASSET_V}" defer></script>
+</body>
+</html>
+'''
+    os.makedirs(f"{SITE}/blog/{po['slug']}", exist_ok=True)
+    open(f"{SITE}/blog/{po['slug']}/index.html", "w").write(page)
+
+# ---------- blog index ----------
+p = "../"
+url = BASE + "blog/"
+schema = {"@context": "https://schema.org", "@graph": [
+    {"@type": "Blog", "@id": url + "#blog", "name": "Notes on editing", "url": url, "author": AUTHOR,
+     "description": "Video editing notes by Krish Vasani on hooks, captions, pacing, motion graphics and working with an editor.",
+     "blogPost": [{"@type": "BlogPosting", "headline": po["title"], "url": f"{url}{po['slug']}/", "datePublished": po["date"]} for po in POSTS]},
+    {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": BASE},
+        {"@type": "ListItem", "position": 2, "name": "Blog", "item": url}]}]}
+TAG_ORDER = ["Hiring", "Industries", "Short-form", "YouTube", "Ads", "SaaS", "Motion", "AI video", "Corporate", "Tools", "Trends", "Portfolio"]
+TAGS = [t for t in TAG_ORDER if any(x["tag"] == t for x in POSTS)] + sorted({x["tag"] for x in POSTS} - set(TAG_ORDER))
+chips = "".join(f'<li><a href="#t-{slugify(t)}">{E(t)} <span>{sum(1 for x in POSTS if x["tag"]==t)}</span></a></li>' for t in TAGS)
+groups = ""
+for t in TAGS:
+    cards = "".join(f'<li class="post reveal"><a href="{p}blog/{po["slug"]}/"><span class="post-tag">{E(po["tag"])}</span><h3>{E(po["h1"])}</h3><p>{E(po["lede"])}</p><span class="post-more">Read note <span aria-hidden="true">→</span></span></a></li>' for po in POSTS if po["tag"] == t)
+    groups += f'<section class="blog-group" id="t-{slugify(t)}" aria-labelledby="h-{slugify(t)}"><h2 id="h-{slugify(t)}">{E(t)}</h2><ul class="blog-grid">{cards}</ul></section>'
+page = head(p, "Video Editing Blog: Hiring Guides, Short-Form, YouTube and Motion Graphics | Krish Vasani", "Over 50 practical video editing guides by freelance video editor Krish Vasani: how to hire a video editor, costs, Reels and Shorts, YouTube retention, SaaS explainers, motion graphics, UGC ads and AI video.", url, schema, "website") + nav(p, "Blog") + f'''
+<main id="main" class="band blog-index">
+  <header class="blog-hero">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{p}">Home</a></li><li aria-current="page">Blog</li></ol></nav>
+    <h1>Notes on editing</h1>
+    <p>Practical guides on hiring a video editor, short-form, YouTube, motion graphics, SaaS videos, ads and AI video.</p>
+    <nav class="blog-tags" aria-label="Topics"><ul>{chips}</ul></nav>
+  </header>
+  {groups}
+</main>
+{footer(p)}
+<script src="{p}assets/js/blog.js?v={ASSET_V}" defer></script>
+</body>
+</html>
+'''
+open(f"{SITE}/blog/index.html", "w").write(page)
+
+# ---------- homepage updates ----------
+h = home
+h = re.sub(r'<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">.*?</svg>\n?', '', h, count=1, flags=re.S)
+if 'id="i-wa"' not in h:
+    h = h.replace('<a class="skip" href="#main">Skip to content</a>', '<a class="skip" href="#main">Skip to content</a>\n' + SPRITE, 1)
+# nav label
+h = h.replace('<li><a href="#blog">Notes</a></li>', '<li><a href="#blog">Blog</a></li>').replace('<a href="#blog">Notes</a>', '<a href="#blog">Blog</a>')
+# hire order + icons
+h = re.sub(r'<ul class="hire-links">.*?</ul>', '<ul class="hire-links">' + "".join(
+    f'<li><a href="{u}" rel="noopener" target="_blank"><span class="hl-name"><svg aria-hidden="true"><use href="#i-{k}"/></svg>{n}</span><svg class="hl-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>'
+    for k, n, u in SOCIALS[:3]) + '</ul>', h, flags=re.S)
+# footer icons
+h = re.sub(r'<ul class="socials">.*?</ul>', icons(), h, flags=re.S)
+# contact: email chooser hook + icon row
+h = h.replace('<a class="tile-big" href="mailto:vasanikrish7874@gmail.com">', '<a class="tile-big" href="mailto:vasanikrish7874@gmail.com" data-email="vasanikrish7874@gmail.com" aria-haspopup="menu">')
+h = re.sub(r'<ul class="socials big">.*?</ul>', icons("socials big"), h, flags=re.S)
+if 'contact-socials' not in h:
+    h = h.replace('  </section>\n</main>', f'    <div class="contact-socials reveal"><p>Or find me on</p>{icons("socials big")}</div>\n  </section>\n</main>', 1)
+# blog section: link to index
+if 'blog-all' not in h:
+    h = h.replace('<ul class="blog-grid" id="blogGrid"></ul>', '<ul class="blog-grid" id="blogGrid"></ul>\n    <p class="blog-all reveal"><a class="btn btn-ghost magnetic" href="blog/">All notes <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>')
+# remove reader dialog
+h = re.sub(r'<!-- Blog reader dialog -->.*?</dialog>\n', '', h, flags=re.S)
+# mail chooser
+if 'id="mailMenu"' not in h:
+    h = h.replace('<!-- Video player dialog -->', '''<!-- Email chooser -->
+<div class="mailmenu" id="mailMenu" role="menu" aria-label="Send an email" hidden>
+  <p class="mm-title">Email Krish</p>
+  <a role="menuitem" data-mm="gmail" href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-gm"/></svg>Open in Gmail</a>
+  <a role="menuitem" data-mm="outlook" href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-ol"/></svg>Open in Outlook</a>
+  <a role="menuitem" data-mm="app" href="#"><svg aria-hidden="true"><use href="#i-mail"/></svg>Default mail app</a>
+  <button role="menuitem" type="button" data-mm="copy"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy address</span></button>
+</div>
+
+<!-- Video player dialog -->''')
+open(f"{SITE}/index.html", "w").write(h)
+
+# ---------- service pages ----------
+from services import SERVICES
+cjs = open(f"{SITE}/assets/js/content.js").read()
+VIDS = []
+for m in re.finditer(r'\{ id: "([\w-]{11})", t: "([^"]+)",\s+type: "(\w+)"(, v: true)?, d: (\d+) \}', cjs):
+    VIDS.append(dict(id=m.group(1), t=m.group(2), type=m.group(3), v=bool(m.group(4)), d=int(m.group(5))))
+KIND = {"saas": "SaaS animation", "motion": "Motion graphics", "short": "Short-form edit", "long": "Long-form edit", "ai": "AI video", "ugc": "UGC ad", "event": "Event promo", "game": "Game promo"}
+def mmss(n): return f"{n//60}:{n%60:02d}"
+for sv in SERVICES:
+    p = "../../"
+    url = f"{BASE}services/{sv['slug']}/"
+    vids = [v for v in VIDS if v["type"] in sv["cats"]]
+    vids = vids[:6] if len(vids) >= 6 else (vids[:3] if len(vids) >= 3 else vids)
+    cards = "".join(f'''<li class="card"><a class="card-btn" href="{'https://www.youtube.com/shorts/' if v['v'] else 'https://www.youtube.com/watch?v='}{v['id']}" rel="noopener" target="_blank" aria-label="Watch {E(v['t'])} on YouTube"><span class="poster{' is-v' if v['v'] else ''}">{'<img class="blur" src="'+p+'assets/img/work/'+v['id']+'.webp" alt="" loading="lazy">' if v['v'] else ''}<img class="th" src="{p}assets/img/work/{v['id']}.webp" alt="{E(v['t'])}, {KIND[v['type']]} by Krish Vasani" loading="lazy"><span class="p-play" aria-hidden="true"></span></span><span class="card-meta"><b>{E(v['t'])}</b><span>{mmss(v['d'])} · {KIND[v['type']]}</span></span></a></li>''' for v in vids)
+    _g = [next(po for po in POSTS if po["slug"] == s) for s in sv.get("guides", [])]
+    guides_nav = (f'<nav class="svc-more" aria-label="Related guides"><h2>Related guides</h2><ul>' + "".join(f'<li><a href="{p}blog/{g["slug"]}/">{E(g["h1"])} <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>' for g in _g) + '</ul></nav>') if _g else ""
+    others = "".join(f'<li><a href="{p}services/{o["slug"]}/">{E(o["name"])} <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>' for o in SERVICES if o is not sv)
+    schema = {"@context": "https://schema.org", "@graph": [
+        {"@type": "Service", "@id": url + "#service", "name": sv["name"], "serviceType": sv["name"], "description": sv["desc"], "url": url,
+         "provider": AUTHOR, "areaServed": {"@type": "Place", "name": "Worldwide"}},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": BASE},
+            {"@type": "ListItem", "position": 2, "name": "Services", "item": BASE + "#services"},
+            {"@type": "ListItem", "position": 3, "name": sv["name"], "item": url}]},
+        {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in sv["faq"]]}]}
+    page = head(p, f'{sv["title"]} | Krish Vasani', sv["desc"], url, schema, "website") + nav(p, "Services") + f'''
+<main id="main" class="article-wrap svc">
+  <div class="article">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{p}">Home</a></li><li><a href="{p}#services">Services</a></li><li aria-current="page">{E(sv["name"])}</li></ol></nav>
+    <header class="art-head">
+      <span class="post-tag">Service</span>
+      <h1>{E(sv["name"])}</h1>
+      <p class="art-lede">{E(sv["lede"])}</p>
+      <div class="hero-cta"><a class="btn" href="{p}#hire">Hire me <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="#examples">See examples</a></div>
+    </header>
+    <aside class="answer" aria-label="In short"><b>In short</b><p>{E(sv["answer"])}</p></aside>
+    <div class="svc-cols">
+      <section class="svc-box reveal" aria-labelledby="get"><h2 id="get">What you get</h2><ul class="art-list">{"".join(f"<li>{E(x)}</li>" for x in sv["get"])}</ul></section>
+      <section class="svc-box reveal" aria-labelledby="for"><h2 id="for">Good for</h2><ul class="art-list">{"".join(f"<li>{E(x)}</li>" for x in sv["for"])}</ul></section>
+    </div>
+    <section class="svc-ex" id="examples" aria-labelledby="exT"><h2 id="exT">Examples</h2><ul class="work-grid">{cards}</ul></section>
+    <section class="faq svc-faq" aria-labelledby="fq"><h2 id="fq">Questions</h2><div class="faq-list">{"".join(f"<details><summary>{E(q)}</summary><p>{E(a)}</p></details>" for q, a in sv["faq"])}</div></section>
+    <section class="art-cta"><h2>Need {E(sv["name"].lower())}?</h2><p>Tell me about your project and I'll reply with a plan.</p><div class="hero-cta"><a class="btn" href="{p}#hire">Hire me <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="{p}#work">See all work</a></div></section>
+    {guides_nav}
+    <nav class="svc-more" aria-label="Other services"><h2>Other services</h2><ul>{others}</ul></nav>
+  </div>
+</main>
+{footer(p)}
+<script src="{p}assets/js/blog.js?v={ASSET_V}" defer></script>
+</body>
+</html>
+'''
+    os.makedirs(f"{SITE}/services/{sv['slug']}", exist_ok=True)
+    open(f"{SITE}/services/{sv['slug']}/index.html", "w").write(page)
+print("services", len(SERVICES), "videos parsed", len(VIDS))
+
+
+# ---------- hire landing page ----------
+p = "../"
+url = BASE + "hire-video-editor/"
+HFAQ = [
+ ("How do I hire Krish as a video editor?", "Send a message through the contact form, WhatsApp or email with your video idea, platform and deadline. You can also hire through Upwork or Fiverr if you prefer platform payment protection."),
+ ("What kind of videos do you edit?", "Short-form Reels, TikToks and YouTube Shorts, YouTube and long-form videos, motion graphics, SaaS and app explainers, UGC and paid social ads, corporate and event videos, and AI video."),
+ ("Do you work with clients outside India?", "Yes. I am based in Rajkot, India (UTC+5:30) and work with brands, startups, agencies and creators worldwide, including the US, UK, Europe, Australia and the Middle East."),
+ ("How fast can you deliver?", "Simple short-form edits are often delivered in one to two days. Longer YouTube edits and custom motion graphics take longer. You get a clear timeline before we start."),
+ ("How much does it cost to hire a video editor?", "It depends on length, footage, motion graphics, revisions and turnaround. Share your brief and I will send a quote. Monthly packages lower the cost per video for regular content."),
+ ("Can I hire you for ongoing monthly editing?", "Yes. Many clients send footage every week and get a steady flow of edited videos in a consistent style."),
+]
+HKW = ["hire a video editor", "freelance video editor for hire", "video editor for hire", "short-form video editor", "Reels and TikTok editor", "YouTube video editor", "motion graphics designer for hire", "SaaS explainer video editor", "UGC ad editor", "video editor in India", "remote video editor", "video editor portfolio 2026", "video editor for real estate", "podcast video editor", "video editor for coaches", "ecommerce video editor", "video editor for startups", "white label video editing for agencies", "outsource video editing", "monthly video editing retainer", "freelance video editor rates"]
+schema = {"@context": "https://schema.org", "@graph": [
+  {"@type": "Service", "@id": url + "#service", "name": "Hire a freelance video editor and motion designer", "serviceType": "Video editing and motion graphics", "url": url, "provider": AUTHOR, "areaServed": {"@type": "Place", "name": "Worldwide"},
+   "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Video editing services", "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": sv["name"], "url": f"{BASE}services/{sv['slug']}/"}} for sv in SERVICES]}},
+  {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in HFAQ]},
+  {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": BASE}, {"@type": "ListItem", "position": 2, "name": "Hire a video editor", "item": url}]}]}
+svc_links = "".join(f'<li><a href="{p}services/{sv["slug"]}/">{E(sv["name"])} <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>' for sv in SERVICES)
+guides = [po for po in POSTS if po["tag"] == "Hiring"][:8]
+industry_links = "".join(f'<li><a href="{p}blog/{g["slug"]}/">{E(g["h1"])} <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>' for g in POSTS if g["tag"] == "Industries")
+guide_links = "".join(f'<li><a href="{p}blog/{g["slug"]}/">{E(g["h1"])} <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>' for g in guides)
+page = head(p, "Hire a Video Editor | Freelance Video Editor & Motion Designer for Hire | Krish Vasani",
+  "Hire Krish Vasani, a freelance video editor and motion graphics designer for Reels, TikTok, YouTube, SaaS explainers, UGC ads and AI video. Working with clients worldwide from India.",
+  url, schema, "website").replace('<meta name="author"', '<meta name="keywords" content="' + E(", ".join(HKW)) + '">\n<meta name="author"') + nav(p, "") + f'''
+<main id="main" class="article-wrap svc">
+  <div class="article">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{p}">Home</a></li><li aria-current="page">Hire a video editor</li></ol></nav>
+    <header class="art-head">
+      <span class="post-tag">Available for new projects</span>
+      <h1>Hire a freelance video editor and motion designer</h1>
+      <p class="art-lede">I'm Krish Vasani, a video editor and motion graphics designer from India working with brands, startups, agencies and creators worldwide. Short-form, YouTube, SaaS, ads and AI video, edited to keep people watching.</p>
+      <div class="hero-cta"><a class="btn" href="{p}#contact">Start a project <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="{p}#work">See the work</a></div>
+    </header>
+    <aside class="answer" aria-label="In short"><b>In short</b><p>Need a video editor for hire? Send your idea, platform and deadline. You get a plan and quote within a day, a first draft fast, clear revision rounds and files ready for every platform.</p></aside>
+    <div class="svc-cols">
+      <section class="svc-box reveal" aria-labelledby="whyT"><h2 id="whyT">Why clients hire me</h2><ul class="art-list"><li>Edits built for retention: strong hooks, tight pacing, clean sound.</li><li>Editing and motion graphics from one person, in one consistent style.</li><li>Fast turnaround with clear revision rounds.</li><li>100% Job Success on Upwork and five-star client reviews.</li><li>Overnight progress for clients in the US, UK and Europe.</li></ul></section>
+      <section class="svc-box reveal" aria-labelledby="whoT"><h2 id="whoT">Who I work with</h2><ul class="art-list"><li>SaaS and app startups launching products.</li><li>Brands running Reels, TikTok and paid social ads.</li><li>YouTube creators and podcasters.</li><li>Agencies that need a reliable editing partner.</li><li>Companies with events, launches and brand stories.</li></ul></section>
+    </div>
+    <section class="svc-more" aria-labelledby="svT"><h2 id="svT">Video editing services</h2><ul>{svc_links}</ul></section>
+    <section class="svc-box reveal" aria-labelledby="howT"><h2 id="howT">How hiring works</h2><ol class="art-list"><li>Send your brief through the contact form, WhatsApp or email.</li><li>Get a plan, timeline and quote.</li><li>Share footage and assets in a shared folder.</li><li>Review the first draft and send timestamped notes.</li><li>Receive final files in every format you need.</li></ol></section>
+    <section class="faq svc-faq" aria-labelledby="fq"><h2 id="fq">Questions</h2><div class="faq-list">{"".join(f"<details><summary>{E(q)}</summary><p>{E(a)}</p></details>" for q, a in HFAQ)}</div></section>
+    <nav class="svc-more" aria-label="Hiring guides"><h2>Guides for hiring an editor</h2><ul>{guide_links}</ul></nav>
+    <nav class="svc-more" aria-label="Industries"><h2>Video editing by industry</h2><ul>{industry_links}</ul></nav>
+    <section class="art-cta"><h2>Ready to hire a video editor?</h2><p>Tell me about your video and I'll reply with a plan.</p><div class="hero-cta"><a class="btn" href="{p}#contact">Start a project <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="https://wa.me/917874239879" target="_blank" rel="noopener">WhatsApp me</a></div></section>
+  </div>
+</main>
+{footer(p)}
+<script src="{p}assets/js/blog.js?v={ASSET_V}" defer></script>
+</body>
+</html>
+'''
+os.makedirs(f"{SITE}/hire-video-editor", exist_ok=True)
+open(f"{SITE}/hire-video-editor/index.html", "w").write(page)
+
+# ---------- sitemap ----------
+LM = "2026-11-28"
+urls = [(BASE, "1.0", "weekly", LM), (BASE + "hire-video-editor/", "0.95", "monthly", LM)] + [(f"{BASE}services/{sv['slug']}/", "0.9", "monthly", LM) for sv in SERVICES] + [(BASE + "blog/", "0.8", "weekly", LM)] + [(f"{BASE}blog/{po['slug']}/", "0.7", "monthly", po["date"]) for po in POSTS]
+sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
+    f"  <url><loc>{u}</loc><lastmod>{lm}</lastmod><changefreq>{c}</changefreq><priority>{pr}</priority></url>\n" for u, pr, c, lm in urls) + "</urlset>\n"
+open(f"{SITE}/sitemap.xml", "w").write(sm)
+# vercel.json is hand-maintained; it must carry exactly the redirect map above.
+_vr = {(r["source"], r["destination"]) for r in json.load(open(f"{SITE}/vercel.json")).get("redirects", []) if r.get("permanent") is True}
+assert _vr == {(f"/blog/{s}/", f"/blog/{d}/") for s, d in REDIRECTS.items()}, ("vercel.json redirects out of sync", _vr)
+for _s in REDIRECTS:
+    assert f"/blog/{_s}/" not in sm and f"blog/{_s}/" not in open(f"{SITE}/assets/js/content.js").read(), _s
+print("ok", len(POSTS), "posts")

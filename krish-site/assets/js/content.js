@@ -97,7 +97,7 @@ window.KV = {
     },
     {
       slug: "animated-caption-timing", tag: "Short-form",
-      title: "Animated captions: timing that feels natural",
+      title: "Animated captions: style and timing that feel natural",
       excerpt: "Captions should move with the voice, not race ahead of it."
     },
     {
@@ -106,9 +106,9 @@ window.KV = {
       excerpt: "Retention is a rhythm. Every cut either earns attention or spends it."
     },
     {
-      slug: "motion-graphics-for-saas", tag: "SaaS",
-      title: "Motion graphics for SaaS that sells the product",
-      excerpt: "Software is invisible. Motion makes it easy to see and want."
+      slug: "saas-explainer-video-guide", tag: "SaaS",
+      title: "SaaS explainer videos: a complete guide",
+      excerpt: "A good explainer makes your product obvious in under two minutes."
     },
     {
       slug: "short-form-vs-long-form-editing", tag: "Short-form",
