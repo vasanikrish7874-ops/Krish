@@ -24,7 +24,8 @@ Do not repeat a full SEO audit unless the owner asks for one.
 - Build: `cd generator && python3 gen.py` (Python 3, standard library only). It writes blog posts, the blog index, service pages, the hire page and `sitemap.xml` into `../krish-site/`.
 - Content lives in `generator/posts*.py` (blog posts), `generator/services.py` (service pages) and `generator/sprite_data.py` (icon sprite).
 - Merged posts are listed in `REDIRECTS` in `gen.py`. Their text stays in `posts*.py` but no page is generated. `gen.py` stops with an error unless `krish-site/vercel.json` has the same permanent (308) redirects.
-- In-body service links (`INLINE_LINKS`) and pinned "Keep reading" lists (`RELATED`) are defined in `gen.py`. `gen.py` stops if a link phrase is missing or a target is not a live page.
+- In-body links are written in the content itself with `[anchor](blog/slug/)`, `[anchor](services/slug/)` or `[anchor](hire-video-editor/)` markup, in both `posts*.py` and `services.py`. `gen.py` escapes the text, then turns the markup into links and stops if a target is not a live page (so no link can point at a redirect).
+- `INLINE_LINKS` in `gen.py` is the older fallback: one service link on an existing phrase for posts that do not carry their own link markup. Pinned "Keep reading" lists are set in `RELATED` in `gen.py`.
 - Hand-maintained files that `gen.py` does not write: `krish-site/index.html` (gen.py patches parts of it in place), `krish-site/404.html`, `krish-site/assets/js/content.js`, `krish-site/llms.txt`, `krish-site/robots.txt`, `krish-site/vercel.json`.
 - Cache busting: bump `ASSET_V` in `gen.py` and the `?v=` values in `index.html` and `404.html` together when CSS or JS changes.
 - Contact form: Web3Forms (client-side access key in `assets/js/main.js`). Messages go to vasanikrish7874@gmail.com.

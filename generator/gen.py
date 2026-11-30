@@ -38,44 +38,25 @@ assert all(dst in LIVE for dst in REDIRECTS.values()), "redirect target must be 
 # One contextual link per post: (exact phrase already in the post body, target path). The phrase is
 # escaped like all other text; only that first match is wrapped in <a>. No new words are added.
 INLINE_LINKS = {
-    "hire-short-form-video-editor": ("short-form editing", "services/short-form-video-editing/"),
-    "reels-vs-tiktok-vs-youtube-shorts-editing": ("one master edit", "services/short-form-video-editing/"),
     "tiktok-video-editing-tips": ("brand videos", "services/short-form-video-editing/"),
     "youtube-shorts-editing-guide": ("Reframe horizontal footage to vertical", "services/short-form-video-editing/"),
     "instagram-reels-for-business": ("A simple Reel every week", "services/short-form-video-editing/"),
     "short-form-content-plan-for-brands": ("short-form editor", "services/short-form-video-editing/"),
-    "video-hook-first-3-seconds": ("I edit the opening last", "services/short-form-video-editing/"),
-    "repurpose-podcast-into-shorts": ("Animated captions", "services/short-form-video-editing/"),
-    "hire-motion-graphics-designer": ("motion graphics", "services/motion-graphics/"),
-    "motion-graphics-vs-animation": ("motion graphics", "services/motion-graphics/"),
     "motion-graphics-templates-vs-custom": ("Custom work", "services/motion-graphics/"),
-    "kinetic-typography-guide": ("motion graphics", "services/motion-graphics/"),
-    "logo-animation-guide": ("Motion that grows from the logo", "services/motion-graphics/"),
     "data-visualization-motion-graphics": ("Movement shows change", "services/motion-graphics/"),
     "explainer-video-animation-styles": ("Kinetic typography", "services/motion-graphics/"),
-    "saas-explainer-video-guide": ("animated UI", "services/saas-video-editing/"),
     "saas-onboarding-videos": ("first task walkthrough", "services/saas-video-editing/"),
-    "feature-release-videos": ("Animated UI highlights", "services/saas-video-editing/"),
-    "product-demo-video-tips": ("recreate the cursor movement", "services/saas-video-editing/"),
     "app-promo-video-guide": ("Animate screen changes", "services/saas-video-editing/"),
     "product-launch-video-checklist": ("Main video for the website and announcement", "services/saas-video-editing/"),
-    "ugc-ad-editing-guide": ("UGC", "services/ugc-ad-creative-editing/"),
-    "hook-variations-for-ad-testing": ("The editor swaps only the opening", "services/ugc-ad-creative-editing/"),
     "video-ad-creative-tips": ("Several creatives", "services/ugc-ad-creative-editing/"),
-    "ecommerce-product-video-ads": ("several openings, two or three lengths", "services/ugc-ad-creative-editing/"),
     "video-editor-for-ecommerce-brands": ("UGC", "services/ugc-ad-creative-editing/"),
     "youtube-ads-editing": ("Show the product solving it", "services/ugc-ad-creative-editing/"),
-    "corporate-video-editing-tips": ("corporate videos", "services/corporate-video-editing/"),
-    "event-recap-video-editing": ("A main recap for YouTube or the website", "services/corporate-video-editing/"),
     "testimonial-video-editing": ("strongest quotes", "services/corporate-video-editing/"),
     "webinar-to-short-clips": ("Reframe speakers and slides", "services/corporate-video-editing/"),
     "linkedin-video-editor-for-b2b": ("Event recaps", "services/corporate-video-editing/"),
-    "ai-video-editing-workflow": ("AI tools", "services/ai-video/"),
-    "ai-generated-video-ads": ("turn AI clips into an ad", "services/ai-video/"),
     "ai-avatar-videos-for-business": ("AI-generated", "services/ai-video/"),
     "ai-b-roll-generation": ("AI-generated", "services/ai-video/"),
     "ai-tools-video-editors-use": ("Generating concept shots", "services/ai-video/"),
-    "ai-video-editor-vs-human-editor": ("AI tools", "services/ai-video/"),
 }
 # Pinned "Keep reading" cross-links (filled up to 3 by the usual tag rule).
 RELATED = {
@@ -220,9 +201,24 @@ def head(p, title, desc, url, schema, ogtype="article"):
 
 AUTHOR = {"@type": "Person", "@id": BASE + "#person", "name": "Krish Vasani", "url": BASE}
 
+from services import SERVICES
+SVC_SLUGS = {sv["slug"] for sv in SERVICES}
+LINK_RE = re.compile(r"\[([^\]]+)\]\(((?:blog|services)/([a-z0-9-]+)/|hire-video-editor/)\)")
+def rich(text, p):
+    """Escape text, then turn [anchor](blog/slug/), [anchor](services/slug/) or [anchor](hire-video-editor/)
+    markup into links. Every target must be a live page, so no link can point at a redirect."""
+    def rep(m):
+        kind, slug = m.group(2).split("/")[0], m.group(3)
+        if kind == "blog": assert slug in LIVE, ("link target is not a live post", m.group(2))
+        elif kind == "services": assert slug in SVC_SLUGS, ("link target is not a service page", m.group(2))
+        return f'<a href="{p}{m.group(2)}">{m.group(1)}</a>'
+    return LINK_RE.sub(rep, E(text))
+def plain(text):
+    return LINK_RE.sub(lambda m: m.group(1), text)
+
 def linkify(text, link, p):
-    """Escape text, then wrap the first whole-phrase match of link[0] in an internal link (once per post)."""
-    out = E(text)
+    """Escape text (with link markup), then wrap the first whole-phrase match of link[0] in an internal link (once per post)."""
+    out = rich(text, p)
     if not link or link["done"]:
         return out
     m = re.search(r"(?<![\w-])" + re.escape(E(link["phrase"])) + r"(?![\w-])", out)
@@ -242,11 +238,12 @@ def slugify(s): return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 for i, po in enumerate(POSTS):
     p = "../../"
     url = f"{BASE}blog/{po['slug']}/"
-    words = sum(len((x if isinstance(x, str) else " ".join(x)).split()) for _, bs in po["sections"] for x in bs) + len(po["answer"].split())
+    words = sum(len(plain(x if isinstance(x, str) else " ".join(x)).split()) for _, bs in po["sections"] for x in bs) + len(po["answer"].split())
+    modified = po.get("updated", po["date"])
     mins = max(2, round(words / 220))
     schema = {"@context": "https://schema.org", "@graph": [
         {"@type": "BlogPosting", "@id": url + "#article", "headline": po["title"], "description": po["desc"], "url": url,
-         "mainEntityOfPage": url, "datePublished": po["date"], "dateModified": po["date"], "author": AUTHOR, "publisher": AUTHOR,
+         "mainEntityOfPage": url, "datePublished": po["date"], "dateModified": modified, "author": AUTHOR, "publisher": AUTHOR,
          "image": BASE + "assets/img/og-share.jpg", "inLanguage": "en", "wordCount": words, "articleSection": po["tag"],
          "isPartOf": {"@type": "Blog", "@id": BASE + "blog/#blog", "name": "Notes on editing"}},
         {"@type": "BreadcrumbList", "itemListElement": [
@@ -277,7 +274,7 @@ for i, po in enumerate(POSTS):
       <span class="post-tag">{E(po["tag"])}</span>
       <h1>{E(po["h1"])}</h1>
       <p class="art-lede">{E(po["lede"])}</p>
-      <p class="art-meta"><span>By Krish Vasani</span><span>{mins} min read</span><time datetime="{po["date"]}">{nice_date(po["date"])}</time></p>
+      <p class="art-meta"><span>By Krish Vasani</span><span>{mins} min read</span><time datetime="{po["date"]}">{nice_date(po["date"])}</time>{f'<span>Updated <time datetime="{modified}">{nice_date(modified)}</time></span>' if modified != po["date"] else ""}</p>
     </header>
     <aside class="answer" aria-label="Quick answer"><b>Quick answer</b><p>{E(po["answer"])}</p></aside>
     <div class="art-grid">
@@ -378,17 +375,6 @@ for m in re.finditer(r'\{ id: "([\w-]{11})", t: "([^"]+)",\s+type: "(\w+)"(, v: 
     VIDS.append(dict(id=m.group(1), t=m.group(2), type=m.group(3), v=bool(m.group(4)), d=int(m.group(5))))
 KIND = {"saas": "SaaS animation", "motion": "Motion graphics", "short": "Short-form edit", "long": "Long-form edit", "ai": "AI video", "ugc": "UGC ad", "event": "Event promo", "game": "Game promo"}
 def mmss(n): return f"{n//60}:{n%60:02d}"
-SVC_SLUGS = {sv["slug"] for sv in SERVICES}
-LINK_RE = re.compile(r"\[([^\]]+)\]\(((?:blog|services)/([a-z0-9-]+)/)\)")
-def rich(text, p):
-    """Escape text, then turn [anchor](blog/slug/) markup into links. Targets must be live pages."""
-    def rep(m):
-        kind, slug = m.group(2).split("/")[0], m.group(3)
-        assert (slug in LIVE) if kind == "blog" else (slug in SVC_SLUGS), ("link target is not a live page", m.group(2))
-        return f'<a href="{p}{m.group(2)}">{m.group(1)}</a>'
-    return LINK_RE.sub(rep, E(text))
-def plain(text):
-    return LINK_RE.sub(lambda m: m.group(1), text)
 _rv = re.search(r'\{ quote: "([^"]+)",\s+name: "([^"]+)", role: "([^"]+)", source: "([^"]+)"', cjs)
 REVIEW = dict(quote=_rv.group(1), name=_rv.group(2), role=_rv.group(3), source=_rv.group(4)) if _rv else None
 VBYID = {v["id"]: v for v in VIDS}
@@ -513,7 +499,7 @@ open(f"{SITE}/hire-video-editor/index.html", "w").write(page)
 # ---------- sitemap ----------
 LM = "2026-11-28"
 SERVICES_LM = "2026-11-30"  # Phase 2 service page update
-urls = [(BASE, "1.0", "weekly", LM), (BASE + "hire-video-editor/", "0.95", "monthly", LM)] + [(f"{BASE}services/{sv['slug']}/", "0.9", "monthly", SERVICES_LM) for sv in SERVICES] + [(BASE + "blog/", "0.8", "weekly", LM)] + [(f"{BASE}blog/{po['slug']}/", "0.7", "monthly", po["date"]) for po in POSTS]
+urls = [(BASE, "1.0", "weekly", LM), (BASE + "hire-video-editor/", "0.95", "monthly", LM)] + [(f"{BASE}services/{sv['slug']}/", "0.9", "monthly", SERVICES_LM) for sv in SERVICES] + [(BASE + "blog/", "0.8", "weekly", LM)] + [(f"{BASE}blog/{po['slug']}/", "0.7", "monthly", po.get("updated", po["date"])) for po in POSTS]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
     f"  <url><loc>{u}</loc><lastmod>{lm}</lastmod><changefreq>{c}</changefreq><priority>{pr}</priority></url>\n" for u, pr, c, lm in urls) + "</urlset>\n"
 open(f"{SITE}/sitemap.xml", "w").write(sm)
