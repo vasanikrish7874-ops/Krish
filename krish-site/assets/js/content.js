@@ -69,22 +69,18 @@ window.KV = {
 
     { id: "wkWi8H48CsA", t: "Reps AI",                type: "ugc", v: true, d: 19 },
     { id: "vjyM86us8qY", t: "Brainrot App",           type: "ugc", v: true, d: 59 },
-
-    { id: "i0Cohli25IM", t: "WelTrade Gala",          type: "event", d: 63 },
-    { id: "6vf6uFTgCmQ", t: "Weltrade at PRO FX",     type: "event", d: 61 },
     { id: "VOHDvXO1cGg", t: "Cash Flow Loop Opener",  type: "event", d: 26 },
 
     { id: "s6RzyQ-Y3hU", t: "Aether Archive",         type: "game", v: true, d: 52 }
   ],
 
-  featured: ["zGXA3r8mebU", "gM4jm7wjk6w", "MPAUnbHmwBs", "VENN5hayK30", "KsOgqJzylMQ", "WDwawSFiSEs", "1Fa6Z4UdKnY", "qPqxmzAE9n8", "6vf6uFTgCmQ", "wkWi8H48CsA", "WG-vIK6nXkM", "h-Q3JeqKXQY"],
+  featured: ["KsOgqJzylMQ", "jMC8F0A9l10", "zGXA3r8mebU", "vjyM86us8qY", "gM4jm7wjk6w", "MPAUnbHmwBs", "VENN5hayK30", "WDwawSFiSEs", "1Fa6Z4UdKnY", "qPqxmzAE9n8", "wkWi8H48CsA", "WG-vIK6nXkM", "h-Q3JeqKXQY"],
 
   /* Real reviews only, copied from public profiles. */
   reviews: [
-    { quote: "Working with this freelancer was an outstanding experience from start to finish. He created 5 high-quality promotional videos for my app, Hingly, and every single one exceeded my expectations.",
-      name: "Hmnews A.", role: "App founder, Hingly", source: "Upwork", job: "UGC content for social media", featured: true },
     { quote: "Very Cooperatve and easily understands the requirements.",
-      name: "devdeep0111", role: "Client, India", source: "Fiverr", job: "Social media videos" },
+      name: "devdeep0111", role: "Client, India", source: "Fiverr", job: "Social media videos", featured: true },
+    { name: "Hingly", source: "Upwork", job: "Promo videos for a reading app" },
     { name: "Mobile game studio", source: "Upwork", job: "Ad creatives for a mobile game" },
     { name: "Brainrot App", source: "Upwork", job: "Short-form content editor" }
   ],

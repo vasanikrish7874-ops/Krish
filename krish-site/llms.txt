@@ -1,6 +1,6 @@
 # Krish Vasani
 
-> Krish Vasani is a freelance video editor and motion designer who works remotely with brands, SaaS companies and creators worldwide. Based in Rajkot, India. Retention-first editing: hooks, captions and pacing that keep people watching.
+> Krish Vasani is a freelance video editor and motion graphics designer who works remotely with brands, SaaS companies and creators worldwide. Based in Rajkot, India. Retention-first editing: hooks, captions and pacing that keep people watching.
 
 ## Services
 - Short-form video editing: Instagram Reels, YouTube Shorts, TikTok
@@ -9,6 +9,13 @@
 - UGC and ad creative editing for paid social
 - Corporate videos: event recaps, brand films, long-form
 - AI video
+
+## Pages
+- About: https://krishvasani.com/about/
+- Work (portfolio): https://krishvasani.com/work/
+- All services: https://krishvasani.com/services/
+- Process: https://krishvasani.com/process/
+- FAQ: https://krishvasani.com/faq/
 
 ## Service pages
 - Short-form video editing: https://krishvasani.com/services/short-form-video-editing/
@@ -21,8 +28,9 @@
 ## Facts
 - 100% Job Success on Upwork, 5.0 rating from 3 reviews
 - 5.0 rating on Fiverr
-- 81+ videos edited, 46 live on YouTube across 8 formats: SaaS, motion graphics, short-form, long-form, AI video, UGC ads, event promos, game promos
-- Tools: After Effects, Premiere Pro, Photoshop, Illustrator, DaVinci Resolve, CapCut
+- 1000+ videos edited, 44 portfolio videos live on YouTube across 8 formats: SaaS, motion graphics, short-form, long-form, AI video, UGC ads, event promos, game promos
+- Editing tools: After Effects, Premiere Pro, Photoshop, Illustrator, DaVinci Resolve, CapCut
+- AI tools: Higgsfield, Google Flow, ElevenLabs, Kling AI
 
 ## Hire
 - Email: vasanikrish7874@gmail.com
@@ -43,13 +51,18 @@
 - Showreel: https://www.youtube.com/watch?v=mFJXAx0ZV_w
 
 ## Hire
-- [Hire a video editor](https://krishvasani.com/hire-video-editor/): how to hire Krish Vasani as a freelance video editor and motion designer, services, process and FAQ.
+- [Hire a video editor](https://krishvasani.com/hire-video-editor/): how to hire Krish Vasani as a freelance video editor and motion graphics designer: contact form, WhatsApp, email, client work and FAQ.
 
 ## Guides
-- [Video editing blog](https://krishvasani.com/blog/): 103 guides on hiring a video editor, costs, industries, short-form, YouTube, SaaS explainers, motion graphics, ads and AI video.
+- [Video editing blog](https://krishvasani.com/blog/): 118 guides on hiring a video editor, costs, industries, short-form, YouTube, SaaS explainers, motion graphics, ads and AI video.
 - [How to hire a video editor](https://krishvasani.com/blog/how-to-hire-a-video-editor/)
 - [How much does a video editor cost](https://krishvasani.com/blog/how-much-does-a-video-editor-cost/)
-- [Contact form](https://krishvasani.com/#contact): send a project brief by email.
+- [Contact form](https://krishvasani.com/hire-video-editor/#contact): send a project brief by email.
+- [Hingly app promo case study](https://krishvasani.com/blog/hingly-app-promo-case-study/)
+- [DataX Connect motion graphics case study](https://krishvasani.com/blog/datax-survey-reel-case-study/)
+- [Brainrot App UGC demo case study](https://krishvasani.com/blog/brainrot-app-ugc-demo-case-study/)
+- [How to hire a SaaS video editor](https://krishvasani.com/blog/hire-saas-video-editor/)
+- [Video editor vs motion graphics designer](https://krishvasani.com/blog/video-editor-vs-motion-graphics-designer/)
 
 ## Industries
 - [Hiring a video editor for real estate](https://krishvasani.com/blog/video-editor-for-real-estate/)

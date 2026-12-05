@@ -22,7 +22,12 @@ Do not repeat a full SEO audit unless the owner asks for one.
 - Repo: `vasanikrish7874-ops/Krish`. Hosting: Vercel project `krish-site`, Root Directory `krish-site` (do not change it). `generator/` is never deployed.
 - Plain static HTML. Folder routing (`page/index.html`), `trailingSlash: true` in `krish-site/vercel.json`.
 - Build: `cd generator && python3 gen.py` (Python 3, standard library only). It writes blog posts, the blog index, service pages, the hire page and `sitemap.xml` into `../krish-site/`.
-- Content lives in `generator/posts*.py` (blog posts), `generator/services.py` (service pages) and `generator/sprite_data.py` (icon sprite).
+- Content lives in `generator/posts*.py` (blog posts, including `posts_k.py`), `generator/services.py` (service pages), `generator/pages.py` (copy for About, Work, Services, Process, FAQ, the tools list and the "why clients hire me" block) and `generator/sprite_data.py` (icon sprite).
+- Section pages `/about/`, `/work/`, `/services/`, `/process/` and `/faq/` are written by `write_page()` in `gen.py`. The homepage is a short hub that links to them.
+- `generator/covers.py` draws the SVG cover for every blog post (`assets/img/covers/<slug>.svg`) and the panel for every service (`assets/img/panels/<key>.svg`). Each cover is unique per slug; add a motif to a tag's pool rather than reusing a cover.
+- Tool and profile icons are user supplied PNGs in `krish-site/assets/img/icons/` (128px rounded tiles), mapped by name in `ICON_FILE` in `gen.py`. Do not draw or fetch brand logos; replace a file only with one the owner provides.
+- Homepage markers filled by `gen.py`: `<!-- gen:why -->`, `<!-- gen:tools -->`, `<!-- gen:faq -->`, `<!-- gen:services -->`. The footer and the floating WhatsApp button (`WA_FLOAT`) come from `footer()` on every page.
+- Profile links (`PROFILES` in `gen.py`) appear on the hire page and in the footer, open in a new tab, and must not duplicate the socials in `SOCIALS`. No hidden links, link exchanges or paid links.
 - Merged posts are listed in `REDIRECTS` in `gen.py`. Their text stays in `posts*.py` but no page is generated. `gen.py` stops with an error unless `krish-site/vercel.json` has the same permanent (308) redirects.
 - In-body links are written in the content itself with `[anchor](blog/slug/)`, `[anchor](services/slug/)` or `[anchor](hire-video-editor/)` markup, in both `posts*.py` and `services.py`. `gen.py` escapes the text, then turns the markup into links and stops if a target is not a live page (so no link can point at a redirect).
 - `INLINE_LINKS` in `gen.py` is the older fallback: one service link on an existing phrase for posts that do not carry their own link markup. Pinned "Keep reading" lists are set in `RELATED` in `gen.py`.

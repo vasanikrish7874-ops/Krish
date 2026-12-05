@@ -34,7 +34,7 @@
 <link rel="preload" href="assets/fonts/intertight.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/img/krish-cutout.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/style.css?v=20261130a">
+<link rel="stylesheet" href="assets/css/style.css?v=20261205e">
 <script>document.documentElement.classList.add("js")</script>
 
 <script type="application/ld+json">
@@ -54,7 +54,7 @@
       "@id": "https://krishvasani.com/#person",
       "name": "Krish Vasani",
       "alternateName": ["Vasani Krish", "Krish Edits"],
-      "jobTitle": "Freelance Video Editor and Motion Designer",
+      "jobTitle": "Freelance Video Editor and Motion Graphics Designer",
       "url": "https://krishvasani.com/",
       "image": "https://krishvasani.com/assets/img/krish-cutout.webp",
       "email": "mailto:vasanikrish7874@gmail.com",
@@ -135,18 +135,19 @@
   </a>
   <nav aria-label="Main">
     <ul class="nav-links">
-      <li><a href="#work">Work</a></li>
-      <li><a href="#services">Services</a></li>
-      <li><a href="#process">Process</a></li>
-      <li><a href="#blog">Blog</a></li>
-      <li><a href="#faq">FAQ</a></li>
+      <li><a href="about/">About</a></li>
+      <li><a href="work/">Work</a></li>
+      <li><a href="services/">Services</a></li>
+      <li><a href="process/">Process</a></li>
+      <li><a href="blog/">Blog</a></li>
+      <li><a href="faq/">FAQ</a></li>
     </ul>
   </nav>
-  <a class="btn btn-sm magnetic" href="#hire">Hire me</a>
+  <a class="btn btn-sm magnetic" href="hire-video-editor/">Hire me</a>
   <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span></button>
 </header>
 <div class="mobile-menu" id="mobileMenu" hidden>
-  <a href="#work">Work</a><a href="#services">Services</a><a href="#process">Process</a><a href="#blog">Blog</a><a href="#faq">FAQ</a><a href="#hire">Hire me</a>
+  <a href="about/">About</a><a href="work/">Work</a><a href="services/">Services</a><a href="process/">Process</a><a href="blog/">Blog</a><a href="faq/">FAQ</a><a href="hire-video-editor/">Hire me</a>
 </div>
 
 <main id="main">
@@ -156,17 +157,25 @@
     <div class="hero-copy">
       <p class="status"><span class="dot"></span>Available for new projects</p>
       <h1 id="heroTitle" class="split">Videos that hold attention.</h1>
-      <p class="hero-sub">Krish Vasani <i>·</i> Video Editor <i>·</i> Worldwide</p>
+      <p class="hero-sub">Krish Vasani <i>·</i> Video Editor &amp; Motion Graphics Designer</p>
       <p class="hero-lede">I edit so people stop scrolling and stay till the end.</p>
       <div class="hero-cta">
-        <a class="btn magnetic" href="#hire">Hire me <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn btn-ghost magnetic" href="#work">See the work</a>
+        <a class="btn magnetic" href="hire-video-editor/">Hire me <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-ghost magnetic" href="work/">See the work</a>
       </div>
       <ul class="hero-proof" aria-label="Highlights">
         <li><strong>2+</strong><span>Years editing</span></li>
-        <li><strong>81</strong><span>Videos in portfolio</span></li>
+        <li><strong>1000+</strong><span>Videos edited</span></li>
         <li><strong>100%</strong><span>Job Success on Upwork</span></li>
       </ul>
+      <a class="hero-clients" href="work/" aria-label="Recent client work: see the portfolio">
+        <span class="hc-h">Recent client work<span class="hc-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></span></span>
+        <span class="hc-stage" aria-live="polite">
+          <span class="hc is-on"><img src="assets/img/work/KsOgqJzylMQ.webp" alt="" width="54" height="72" loading="lazy"><span><b>Hingly</b><small>App promo ads</small><em>Promo ads in three formats for a Hinglish reading app.</em></span></span>
+          <span class="hc"><img src="assets/img/work/vjyM86us8qY.webp" alt="" width="54" height="72" loading="lazy"><span><b>Brainrot App</b><small>UGC demo</small><em>A presenter led app demo with word by word captions.</em></span></span>
+          <span class="hc"><img src="assets/img/work/jMC8F0A9l10.webp" alt="" width="54" height="72" loading="lazy"><span><b>DataX Connect</b><small>Motion graphics</small><em>Motion graphics reels for Instagram, via Believe Edits.</em></span></span>
+        </span>
+      </a>
     </div>
 
     <figure class="hero-media">
@@ -185,7 +194,6 @@
       </div>
     </figure>
 
-    <a class="scroll-cue" href="#about" aria-label="Scroll to about"><span></span></a>
   </section>
 
   <!-- TICKER: services only -->
@@ -216,20 +224,28 @@
   </section>
 
   <!-- ABOUT -->
-  <section class="band about reveal" id="about" aria-labelledby="aboutTitle">
-    <h2 id="aboutTitle" class="sr-only">About Krish Vasani</h2>
-    <div class="about-grid">
-      <p class="about-lines">I'm Krish, a video editor and motion designer.<br><span>Hooks, captions and pacing that keep people watching.</span></p>
-      <div class="about-more">
-        <p>For 2+ years I've edited for SaaS startups, brands and creators around the world: product launches, motion graphics, Reels, Shorts and ads. Every cut is made for one job, keeping your viewer watching till the end.</p>
-        <ul class="tools" aria-label="Tools I use"><li>After Effects</li><li>Premiere Pro</li><li>DaVinci Resolve</li><li>Photoshop</li><li>Illustrator</li><li>CapCut</li></ul>
+  <section class="band about" id="about" aria-labelledby="aboutTitle">
+    <div class="about-wrap">
+      <div class="about-intro reveal">
+        <h2 id="aboutTitle" class="about-title">I'm Krish, a video editor and motion graphics designer.</h2>
+        <p class="about-tag">Hooks, captions and pacing that keep people watching.</p>
+        <p class="about-copy">For 2+ years I've edited for SaaS startups, brands and creators around the world, with 1000+ videos edited so far: product launches, motion graphics, Reels, Shorts and ads.</p>
+        <a class="btn btn-ghost magnetic" href="about/">More about me <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="about-tools reveal">
+        <!-- gen:tools --><div class="tool-groups compact"><div><p class="tg-h">Editing and design</p><ul class="tchips" aria-label="Editing and design tools"><li class="tchip"><img class="tico timg" src="assets/img/icons/after-effects.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">After Effects</li><li class="tchip"><img class="tico timg" src="assets/img/icons/premiere-pro.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">Premiere Pro</li><li class="tchip"><img class="tico timg" src="assets/img/icons/davinci-resolve.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">DaVinci Resolve</li><li class="tchip"><img class="tico timg" src="assets/img/icons/photoshop.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">Photoshop</li><li class="tchip"><img class="tico timg" src="assets/img/icons/illustrator.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">Illustrator</li><li class="tchip"><img class="tico timg" src="assets/img/icons/capcut.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">CapCut</li></ul></div><div><p class="tg-h">AI tools</p><ul class="tchips" aria-label="AI tools"><li class="tchip" title="AI video and image generation for concept shots, product scenes and ad variations."><img class="tico timg" src="assets/img/icons/higgsfield.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">Higgsfield</li><li class="tchip" title="Google&#x27;s AI filmmaking tool, built on Veo, for cinematic generated clips and B roll."><img class="tico timg" src="assets/img/icons/google-flow.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">Google Flow</li><li class="tchip" title="AI voiceovers and multilingual voices for explainers, ads and localisation."><img class="tico timg" src="assets/img/icons/elevenlabs.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">ElevenLabs</li><li class="tchip" title="Image to video and text to video for motion shots that are hard to film."><img class="tico timg" src="assets/img/icons/kling-ai.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">Kling AI</li></ul></div></div><!-- /gen:tools -->
       </div>
     </div>
-    <ul class="stats">
-      <li class="stat"><strong><span class="count" data-to="2">0</span>+</strong><small>Years editing</small></li>
-      <li class="stat"><strong><span class="count" data-to="81">0</span></strong><small>Videos in portfolio</small></li>
-      <li class="stat"><strong><span class="count" data-to="100">0</span>%</strong><small>Job Success on Upwork</small></li>
-    </ul>
+  </section>
+
+  <!-- WHY CLIENTS HIRE ME -->
+  <section class="band why" id="hire" aria-labelledby="whyTitle">
+    <div class="sec-head reveal">
+      <h2 id="whyTitle">Why clients hire me</h2>
+      <p>What you can expect on every project.</p>
+    </div>
+    <!-- gen:why --><div class="why-grid"><article class="why-card reveal"><i>01</i><b>Edits built for retention</b><p>Strong hooks, tight pacing and clean sound, so viewers stay till the end.</p></article><article class="why-card reveal"><i>02</i><b>Editing and motion graphics in one</b><p>One person handles the cut and the animation, so your videos keep one consistent style.</p></article><article class="why-card reveal"><i>03</i><b>A clear, fast process</b><p>A plan before we start, timestamped review notes and agreed revision rounds.</p></article><article class="why-card reveal"><i>04</i><b>Trusted by real clients</b><p>100% Job Success on Upwork and a 5.0 client rating, with work for apps, SaaS brands and companies worldwide.</p></article></div><!-- /gen:why -->
+    <div class="hub-more"><a class="btn magnetic" href="hire-video-editor/">Hire me <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   </section>
 
   <!-- WORK -->
@@ -238,34 +254,8 @@
       <h2 id="workTitle">Selected work</h2>
       <p>Tap a card to play.</p>
     </div>
-    <div class="work-tools reveal">
-      <div class="chips" role="group" aria-label="Filter work by type" id="chips"></div>
-      <div class="view-toggle" role="group" aria-label="Layout">
-        <button class="vt on" data-view="grid" aria-pressed="true">Grid</button>
-        <button class="vt" data-view="list" aria-pressed="false">List</button>
-      </div>
-    </div>
-    <ul class="work-grid" id="workGrid"></ul>
-    <p class="work-more"><button class="btn btn-ghost magnetic" type="button" id="showAll" aria-expanded="false"></button></p>
-
-    <div class="workstats reveal" aria-labelledby="wsTitle">
-      <div class="ws-head"><h3 id="wsTitle">Work so far</h3></div>
-      <ul class="ws-nums">
-        <li><strong><span class="count" data-to="81">0</span>+</strong><small>Videos edited</small></li>
-        <li><strong><span class="count" data-to="20">0</span>+</strong><small>Brands and creators</small></li>
-        <li><strong><span class="count" data-to="8">0</span></strong><small>Video formats</small></li>
-        <li><strong>5.0</strong><small>Client rating</small></li>
-      </ul>
-      <ul class="ws-formats" id="wsFormats"></ul>
-    </div>
-
-    <div class="fullport reveal">
-      <div class="fp-copy"><h3>Want to see everything?</h3><p>The full portfolio: every project, every format.</p></div>
-      <div class="fp-links">
-        <a class="btn magnetic" href="https://drive.google.com/drive/folders/18C-raRfWS1MRroLgGJE3vk1vB7G6b79E" rel="noopener" target="_blank">Full portfolio <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn btn-ghost magnetic" href="https://www.behance.net/krishvasani" rel="noopener" target="_blank"><svg class="ic" aria-hidden="true"><use href="#i-be"/></svg>Behance</a>
-      </div>
-    </div>
+    <ul class="work-grid" id="workGrid" data-limit="6"></ul>
+    <div class="hub-more"><a class="btn magnetic" href="work/">See all work <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   </section>
 
   <!-- SERVICES -->
@@ -274,33 +264,23 @@
       <h2 id="servTitle">What I edit</h2>
       <p>From 15-second hooks to launch films.</p>
     </div>
-    <ul class="serv-list" id="servList">
-      <li class="serv reveal"><a href="services/short-form-video-editing/"><span class="serv-name">Short-form Video</span><span class="serv-desc">Reels and Shorts. Hooks, tight cuts, animated captions.</span><span class="serv-arrow" aria-hidden="true">↗</span></a></li>
-      <li class="serv reveal"><a href="services/motion-graphics/"><span class="serv-name">Motion Graphics</span><span class="serv-desc">Kinetic type, data stories, animated ads.</span><span class="serv-arrow" aria-hidden="true">↗</span></a></li>
-      <li class="serv reveal"><a href="services/saas-video-editing/"><span class="serv-name">SaaS Video Editing</span><span class="serv-desc">Demos and launch videos that make software simple.</span><span class="serv-arrow" aria-hidden="true">↗</span></a></li>
-      <li class="serv reveal"><a href="services/ugc-ad-creative-editing/"><span class="serv-name">UGC &amp; Ad Creative</span><span class="serv-desc">Paid social ads built to stop the scroll.</span><span class="serv-arrow" aria-hidden="true">↗</span></a></li>
-      <li class="serv reveal"><a href="services/corporate-video-editing/"><span class="serv-name">Corporate Videos</span><span class="serv-desc">Event recaps, brand films, long-form.</span><span class="serv-arrow" aria-hidden="true">↗</span></a></li>
-      <li class="serv reveal"><a href="services/ai-video/"><span class="serv-name">AI Video</span><span class="serv-desc">AI scenes, finished with real editing craft.</span><span class="serv-arrow" aria-hidden="true">↗</span></a></li>
-    </ul>
+    <!-- gen:services --><ul class="svc-cards"><li class="svc-card reveal"><a href="services/short-form-video-editing/"><img class="svc-panel" src="assets/img/panels/short.svg" alt="" width="640" height="360" loading="lazy" decoding="async"><b>Short-form Video Editing</b><p>Reels, Shorts and TikToks that stop the scroll and keep people watching.</p><span>Explore service →</span></a></li><li class="svc-card reveal"><a href="services/motion-graphics/"><img class="svc-panel" src="assets/img/panels/motion.svg" alt="" width="640" height="360" loading="lazy" decoding="async"><b>Motion Graphics</b><p>Kinetic type, data stories and animated ads that make ideas easy to see.</p><span>Explore service →</span></a></li><li class="svc-card reveal"><a href="services/saas-video-editing/"><img class="svc-panel" src="assets/img/panels/saas.svg" alt="" width="640" height="360" loading="lazy" decoding="async"><b>SaaS Video Editing</b><p>Product demos and launch videos that make software simple to understand.</p><span>Explore service →</span></a></li><li class="svc-card reveal"><a href="services/ugc-ad-creative-editing/"><img class="svc-panel" src="assets/img/panels/ugc.svg" alt="" width="640" height="360" loading="lazy" decoding="async"><b>UGC &amp; Ad Creative Editing</b><p>Creator-style ads edited to stop the scroll and drive the click.</p><span>Explore service →</span></a></li><li class="svc-card reveal"><a href="services/corporate-video-editing/"><img class="svc-panel" src="assets/img/panels/corporate.svg" alt="" width="640" height="360" loading="lazy" decoding="async"><b>Corporate Video Editing</b><p>Event recaps, brand films and long-form edits with clean, confident pacing.</p><span>Explore service →</span></a></li><li class="svc-card reveal"><a href="services/ai-video/"><img class="svc-panel" src="assets/img/panels/ai.svg" alt="" width="640" height="360" loading="lazy" decoding="async"><b>AI Video</b><p>AI-generated scenes, finished with real editing craft.</p><span>Explore service →</span></a></li></ul><!-- /gen:services -->
+    <div class="hub-more"><a class="btn btn-ghost magnetic" href="services/">All services <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   </section>
 
-  <!-- PROCESS: pinned horizontal timeline -->
-  <section class="process" id="process" aria-labelledby="procTitle">
-    <div class="proc-pin">
-      <div class="sec-head band-x">
-        <h2 id="procTitle">How we work</h2>
-        <p>You always know where your video is.</p>
-      </div>
-      <div class="proc-track">
-        <div class="proc-line" aria-hidden="true"><i></i></div>
-        <ol class="proc-steps">
-          <li class="step"><span class="step-tc">In</span><h3>Brief</h3><p>Goal, platform, references, footage.</p></li>
-          <li class="step"><span class="step-tc">Cut</span><h3>First edit</h3><p>Hook and pacing first. Then motion, captions, sound.</p></li>
-          <li class="step"><span class="step-tc">Notes</span><h3>Review</h3><p>Timestamped notes. I refine until it feels right.</p></li>
-          <li class="step"><span class="step-tc">Out</span><h3>Deliver</h3><p>Exports sized for every platform. Ready to post.</p></li>
-        </ol>
-      </div>
+  <!-- PROCESS -->
+  <section class="band process-lite" id="process" aria-labelledby="procTitle">
+    <div class="sec-head reveal">
+      <h2 id="procTitle">How we work</h2>
+      <p>You always know where your video is.</p>
     </div>
+    <ol class="hub-steps">
+      <li class="hub-step reveal"><h3>Brief</h3><p>Goal, platform, references, footage.</p></li>
+      <li class="hub-step reveal"><h3>First edit</h3><p>Hook and pacing first. Then motion, captions, sound.</p></li>
+      <li class="hub-step reveal"><h3>Review</h3><p>Timestamped notes. I refine until it feels right.</p></li>
+      <li class="hub-step reveal"><h3>Deliver</h3><p>Exports sized for every platform. Ready to post.</p></li>
+    </ol>
+    <div class="hub-more"><a class="btn btn-ghost magnetic" href="process/">See how I work <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   </section>
 
   <!-- REVIEWS -->
@@ -309,35 +289,10 @@
       <h2 id="revTitle">Clients say</h2>
       <p>Every job so far: 5.0 stars.</p>
     </div>
-    <div class="rev-grid" id="revGrid"></div>
+    <div class="rev-grid" id="revGrid" data-limit="4"></div>
+    <div class="hub-more"><a class="btn btn-ghost magnetic" href="about/#reviews">More about my clients <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   </section>
 
-  <!-- HIRE -->
-  <section class="band hire" id="hire" aria-labelledby="hireTitle">
-    <div class="sec-head reveal">
-      <h2 id="hireTitle">Hire me your way</h2>
-      <p>Direct, or on the platform you trust.</p>
-    </div>
-    <div class="hire-grid">
-      <article class="hire-card direct reveal">
-        <h3>Direct</h3>
-        <p>Fastest replies.</p>
-        <ul class="hire-links"><li><a href="https://wa.me/917874239879" rel="noopener" target="_blank"><span class="hl-name"><svg aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp</span><svg class="hl-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></li><li><a href="https://www.linkedin.com/in/vasanikrish" rel="noopener" target="_blank"><span class="hl-name"><svg aria-hidden="true"><use href="#i-li"/></svg>LinkedIn</span><svg class="hl-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></li><li><a href="https://www.instagram.com/vasani._.krish/" rel="noopener" target="_blank"><span class="hl-name"><svg aria-hidden="true"><use href="#i-ig"/></svg>Instagram</span><svg class="hl-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></li></ul>
-      </article>
-      <article class="hire-card reveal">
-        <h3>Upwork</h3>
-        <p class="hire-fact"><b>100%</b> Job Success</p>
-        <p class="hire-meta">5.0 rating from 3 reviews</p>
-        <a class="btn btn-ghost btn-sm" href="https://www.upwork.com/freelancers/~0138cc799514eaa2b2" rel="noopener" target="_blank">View Upwork profile</a>
-      </article>
-      <article class="hire-card reveal">
-        <h3>Fiverr</h3>
-        <p class="hire-fact"><b>5.0</b> rating</p>
-        <p class="hire-meta">21 portfolio projects on Fiverr</p>
-        <a class="btn btn-ghost btn-sm" href="https://www.fiverr.com/vasanikrish" rel="noopener" target="_blank">View Fiverr profile</a>
-      </article>
-    </div>
-  </section>
 
   <!-- BLOG -->
   <section class="band blog" id="blog" aria-labelledby="blogTitle">
@@ -352,14 +307,8 @@
   <!-- FAQ -->
   <section class="band faq" id="faq" aria-labelledby="faqTitle">
     <div class="sec-head reveal"><h2 id="faqTitle">Questions</h2></div>
-    <div class="faq-list">
-      <details class="reveal"><summary>What kind of videos do you edit?</summary><p>Short-form reels and Shorts, motion graphics, SaaS product videos, UGC and ad creatives, corporate videos and AI video.</p></details>
-      <details class="reveal"><summary>Do you work with clients outside India?</summary><p>Yes. I work remotely with clients worldwide and plan reviews around your time zone.</p></details>
-      <details class="reveal"><summary>What do you need from me to start?</summary><p>A short brief: the goal, the platform, the length, a few reference videos, and your raw footage or assets.</p></details>
-      <details class="reveal"><summary>How do I send footage?</summary><p>Share a Google Drive, Dropbox or WeTransfer link. Organised folders make the edit faster.</p></details>
-      <details class="reveal"><summary>Which tools do you use?</summary><p>After Effects, Premiere Pro, Photoshop, Illustrator, DaVinci Resolve and CapCut.</p></details>
-      <details class="reveal"><summary>How do I hire you?</summary><p>Message me on Instagram, LinkedIn or WhatsApp to work directly, or hire me through Upwork or Fiverr.</p></details>
-    </div>
+    <!-- gen:faq --><div class="faq-list"><details class="reveal"><summary>What kind of videos do you edit?</summary><p><a href="services/short-form-video-editing/">Short-form Reels, TikToks and YouTube Shorts</a>, YouTube and long-form videos, <a href="services/motion-graphics/">motion graphics</a>, <a href="services/saas-video-editing/">SaaS and app explainers</a>, <a href="services/ugc-ad-creative-editing/">UGC and paid social ads</a>, <a href="services/corporate-video-editing/">corporate and event videos</a>, and <a href="services/ai-video/">AI video</a>.</p></details><details class="reveal"><summary>Do you work with clients outside India?</summary><p>Yes. I am based in Rajkot, India (UTC+5:30) and work remotely with brands, startups, agencies and creators worldwide. I plan reviews around your time zone.</p></details><details class="reveal"><summary>How do I hire you?</summary><p>Send a message through the <a href="hire-video-editor/">contact form on the hire page</a>, WhatsApp or email with your video idea, platform and deadline. You can also hire me through Upwork or Fiverr if you prefer platform payment protection.</p></details></div><!-- /gen:faq -->
+    <div class="hub-more"><a class="btn btn-ghost magnetic" href="faq/">All questions <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   </section>
 
   <!-- CONTACT -->
@@ -387,7 +336,7 @@
         </label>
         <label class="cf-field"><span>Project details</span><textarea name="message" rows="5" placeholder="What are you making, where will it be used, and when do you need it?" required maxlength="3000"></textarea></label>
         <div class="cf-row">
-          <label class="cf-field"><span>Budget <i>(optional)</i></span><input type="text" name="budget" placeholder="For example $300 to $800" maxlength="60"></label>
+          <label class="cf-field"><span>Budget <i>(optional)</i></span><input type="text" name="budget" placeholder="Your budget range" maxlength="60"></label>
           <label class="cf-field"><span>Reference link <i>(optional)</i></span><input type="url" name="reference" placeholder="https://" maxlength="300"></label>
         </div>
         <button class="btn cf-send" type="submit"><span>Send message</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -419,13 +368,15 @@
     <a class="logo" href="#top" aria-label="Krish Vasani, home"><svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#101115"/><path transform="translate(14.5 25.2) scale(.0565)" d="M0 0H102V184C247 173 380 108 488 0H619C570 66 514 116 477 144C524 179 573 228 619 288H488C455 253 422 228 386 203C290 254 175 288 54 288H0Z" fill="#ffae00"/></svg><span>Krish Vasani</span></a>
     <ul class="socials"><li><a class="soc soc-wa" href="https://wa.me/917874239879" rel="noopener me" target="_blank" aria-label="WhatsApp" title="WhatsApp"><svg aria-hidden="true"><use href="#i-wa"/></svg></a></li><li><a class="soc soc-li" href="https://www.linkedin.com/in/vasanikrish" rel="noopener me" target="_blank" aria-label="LinkedIn" title="LinkedIn"><svg aria-hidden="true"><use href="#i-li"/></svg></a></li><li><a class="soc soc-ig" href="https://www.instagram.com/vasani._.krish/" rel="noopener me" target="_blank" aria-label="Instagram" title="Instagram"><svg aria-hidden="true"><use href="#i-ig"/></svg></a></li><li><a class="soc soc-be" href="https://www.behance.net/krishvasani" rel="noopener me" target="_blank" aria-label="Behance" title="Behance"><svg aria-hidden="true"><use href="#i-be"/></svg></a></li><li><a class="soc soc-yt" href="https://www.youtube.com/@KrishInstinctEdits" rel="noopener me" target="_blank" aria-label="YouTube" title="YouTube"><svg aria-hidden="true"><use href="#i-yt"/></svg></a></li><li><a class="soc soc-up" href="https://www.upwork.com/freelancers/~0138cc799514eaa2b2" rel="noopener me" target="_blank" aria-label="Upwork" title="Upwork"><svg aria-hidden="true"><use href="#i-up"/></svg></a></li><li><a class="soc soc-fv" href="https://www.fiverr.com/vasanikrish" rel="noopener me" target="_blank" aria-label="Fiverr" title="Fiverr"><svg aria-hidden="true"><use href="#i-fv"/></svg></a></li><li><a class="soc soc-qu" href="https://www.quora.com/profile/Krish-Vasani-7/" rel="noopener me" target="_blank" aria-label="Quora" title="Quora"><svg aria-hidden="true"><use href="#i-qu"/></svg></a></li><li><a class="soc soc-rd" href="https://www.reddit.com/user/Krish_Vasani/" rel="noopener me" target="_blank" aria-label="Reddit" title="Reddit"><svg aria-hidden="true"><use href="#i-rd"/></svg></a></li></ul>
   </div>
-  <nav class="foot-cols" aria-label="Footer"><div class="foot-col"><p class="foot-h">Hire</p><ul><li><a href="hire-video-editor/">Hire a video editor</a></li><li><a href="blog/how-to-hire-a-video-editor/">How to hire an editor</a></li><li><a href="blog/how-much-does-a-video-editor-cost/">Video editing cost</a></li><li><a href="#contact">Contact</a></li></ul></div><div class="foot-col"><p class="foot-h">Services</p><ul><li><a href="services/short-form-video-editing/">Short-form editing</a></li><li><a href="services/motion-graphics/">Motion graphics</a></li><li><a href="services/saas-video-editing/">SaaS videos</a></li><li><a href="services/ugc-ad-creative-editing/">UGC ad editing</a></li><li><a href="services/ai-video/">AI video</a></li><li><a href="services/corporate-video-editing/">Corporate videos</a></li></ul></div><div class="foot-col"><p class="foot-h">Guides</p><ul><li><a href="blog/">All articles</a></li><li><a href="blog/#t-hiring">Hiring guides</a></li><li><a href="blog/#t-short-form">Short-form tips</a></li><li><a href="blog/#t-youtube">YouTube editing</a></li><li><a href="blog/#t-motion">Motion design</a></li></ul></div></nav>
+  <nav class="foot-cols" aria-label="Footer"><div class="foot-col"><p class="foot-h">Hire</p><ul><li><a href="hire-video-editor/">Hire a video editor</a></li><li><a href="blog/how-to-hire-a-video-editor/">How to hire an editor</a></li><li><a href="blog/how-much-does-a-video-editor-cost/">Video editing cost</a></li><li><a href="hire-video-editor/#contact">Contact</a></li></ul></div><div class="foot-col"><p class="foot-h">Explore</p><ul><li><a href="about/">About</a></li><li><a href="work/">Work</a></li><li><a href="services/">All services</a></li><li><a href="process/">Process</a></li><li><a href="faq/">FAQ</a></li><li><a href="blog/">Blog</a></li></ul></div><div class="foot-col"><p class="foot-h">Services</p><ul><li><a href="services/short-form-video-editing/">Short-form editing</a></li><li><a href="services/motion-graphics/">Motion graphics</a></li><li><a href="services/saas-video-editing/">SaaS videos</a></li><li><a href="services/ugc-ad-creative-editing/">UGC ad editing</a></li><li><a href="services/ai-video/">AI video</a></li><li><a href="services/corporate-video-editing/">Corporate videos</a></li></ul></div><div class="foot-col"><p class="foot-h">Guides</p><ul><li><a href="blog/">All articles</a></li><li><a href="blog/#t-hiring">Hiring guides</a></li><li><a href="blog/#t-short-form">Short-form tips</a></li><li><a href="blog/#t-youtube">YouTube editing</a></li><li><a href="blog/#t-motion">Motion design</a></li></ul></div></nav>
+  <nav class="foot-profiles" aria-label="Krish Vasani on other platforms"><p class="foot-h">Find me on</p><ul class="profiles"><li><a href="https://dev.to/vasanikrish" target="_blank" rel="noopener me"><img class="bico" src="assets/img/icons/dev-to.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">dev.to<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li><li><a href="https://medium.com/@krishvasani" target="_blank" rel="noopener me"><img class="bico" src="assets/img/icons/medium.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">Medium<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li><li><a href="https://substack.com/@krishvasani78" target="_blank" rel="noopener me"><img class="bico" src="assets/img/icons/substack.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">Substack<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li><li><a href="https://krishvasani78.blogspot.com/" target="_blank" rel="noopener me"><img class="bico" src="assets/img/icons/blogger.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">Blogger<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li><li><a href="https://krishvasani78.wordpress.com/" target="_blank" rel="noopener me"><img class="bico" src="assets/img/icons/wordpress.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">WordPress.com<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li><li><a href="https://www.stage32.com/profile/krish-vasani" target="_blank" rel="noopener me"><img class="bico" src="assets/img/icons/stage-32.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">Stage 32<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li><li><a href="https://dribbble.com/krishvasani" target="_blank" rel="noopener me"><img class="bico" src="assets/img/icons/dribbble.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">Dribbble<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li><li><a href="https://www.pexels.com/@krish-vasani-2152172680/" target="_blank" rel="noopener me"><img class="bico" src="assets/img/icons/pexels.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">Pexels<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li><li><a href="https://in.pinterest.com/krishvasani08/" target="_blank" rel="noopener me"><img class="bico" src="assets/img/icons/pinterest.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">Pinterest<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li><li><a href="https://vimeo.com/user266377606" target="_blank" rel="noopener me"><img class="bico" src="assets/img/icons/vimeo.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">Vimeo<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li><li><a href="https://me.muz.li/krishvasani" target="_blank" rel="noopener me"><img class="bico" src="assets/img/icons/muzli.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">Muzli Me<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li><li><a href="https://www.indiehackers.com/krishvasani" target="_blank" rel="noopener me"><img class="bico" src="assets/img/icons/indie-hackers.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">Indie Hackers<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li><li><a href="https://flipboard.com/@krishvasani" target="_blank" rel="noopener me"><img class="bico" src="assets/img/icons/flipboard.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">Flipboard<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li><li><a href="https://sites.google.com/view/krishvasani/home" target="_blank" rel="noopener me"><img class="bico" src="assets/img/icons/google-sites.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">Google Sites<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li><li><a href="https://contra.com/krish_vasani_quibfqm2" target="_blank" rel="noopener me"><img class="bico" src="assets/img/icons/contra.png?v=20261205e" alt="" width="64" height="64" loading="lazy" decoding="async">Contra<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li></ul></nav>
   <p class="foot-name" aria-hidden="true">KRISH VASANI</p>
   <div class="foot-bottom">
-    <p>Freelance video editor and motion designer. Based in Rajkot, India. Working worldwide.</p>
+    <p>Freelance video editor and motion graphics designer. Based in Rajkot, India. Working worldwide.</p>
     <p>© 2026 Krish Vasani</p>
   </div>
 </footer>
+<a class="wa-float" href="https://wa.me/917874239879" target="_blank" rel="noopener" aria-label="Chat with Krish on WhatsApp" title="Chat on WhatsApp"><svg aria-hidden="true"><use href="#i-wa"/></svg></a>
 
 <!-- Email chooser -->
 <div class="mailmenu" id="mailMenu" data-menu role="menu" aria-label="Send an email" hidden>
@@ -471,7 +422,7 @@
 <script src="assets/js/vendor/ScrollTrigger.min.js" defer></script>
 <script src="assets/js/vendor/SplitText.min.js" defer></script>
 <script src="assets/js/vendor/lenis.min.js" defer></script>
-<script src="assets/js/content.js?v=20261130a" defer></script>
-<script src="assets/js/main.js?v=20261130a" defer></script>
+<script src="assets/js/content.js?v=20261205e" defer></script>
+<script src="assets/js/main.js?v=20261205e" defer></script>
 </body>
 </html>

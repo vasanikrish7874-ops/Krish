@@ -7,6 +7,8 @@
   const fine = matchMedia('(pointer: fine)').matches;
   const hasGsap = typeof window.gsap !== 'undefined';
   const KV = window.KV || { work: [], featured: [], categories: [], reviews: [], posts: [] };
+  const BASE = (() => { const s = d.currentScript && d.currentScript.src; return s ? new URL('../../', s).href : '/'; })();
+  const isSub = d.body.classList.contains('sub');
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   /* ---------- render: work (from YouTube playlists), formats, reviews ---------- */
@@ -19,16 +21,17 @@
   const cat = k => KV.categories.find(c => c.key === k) || { label: k, kind: k };
   const HUES = { saas: [262, 320], motion: [220, 45], short: [30, 340], long: [200, 260], ai: [280, 50], ugc: [160, 210], event: [42, 230], game: [300, 190] };
   const grad = t => { const [a, b] = HUES[t] || [230, 40]; return `radial-gradient(80% 90% at 20% 20%,hsl(${a} 80% 55%) 0%,transparent 60%),radial-gradient(70% 80% at 90% 90%,hsl(${b} 85% 55%) 0%,transparent 60%),hsl(${a} 50% 12%)`; };
-  const thumb = w => `assets/img/work/${w.id}.webp`;
+  const thumb = w => `${BASE}assets/img/work/${w.id}.webp`;
   const ytUrl = w => w.v ? `https://www.youtube.com/shorts/${w.id}` : `https://www.youtube.com/watch?v=${w.id}`;
   const mmss = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
-  const order = [...KV.featured.map(id => KV.work.find(w => w.id === id)), ...KV.work.filter(w => !KV.featured.includes(w.id))];
+  const LIMIT = grid ? +(grid.dataset.limit || 0) : 0;
+  const order = [...KV.featured.map(id => KV.work.find(w => w.id === id)).filter(Boolean), ...KV.work.filter(w => !KV.featured.includes(w.id))].slice(0, LIMIT || undefined);
   const poster = w => `<span class="poster${w.v ? ' is-v' : ''}"><span class="bg" style="--g:${grad(w.type)}"></span>`
     + (w.v ? `<img class="blur" src="${thumb(w)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : '')
     + `<img class="th" src="${thumb(w)}" alt="${esc(w.t)}, ${esc(cat(w.type).kind)} by Krish Vasani" width="${w.v ? 270 : 640}" height="${w.v ? 480 : 360}" loading="lazy" decoding="async" onerror="this.remove()">`
     + `<span class="shine"></span>${w.v ? '<span class="p-fmt">Short</span>' : ''}<span class="p-play" aria-hidden="true"></span></span>`;
-  grid.innerHTML = order.map(w => `
-    <li class="card reveal" data-type="${esc(w.type)}" data-feat="${KV.featured.includes(w.id) ? 1 : 0}">
+  if (grid) grid.innerHTML = order.map(w => `
+    <li class="card reveal" data-type="${esc(w.type)}" data-feat="${LIMIT || KV.featured.includes(w.id) ? 1 : 0}">
       <button class="card-btn" type="button" data-id="${esc(w.id)}" aria-label="Play ${esc(w.t)}, ${esc(cat(w.type).kind)}">
         ${poster(w)}
         <span class="card-meta"><b>${esc(w.t)}</b><span>${mmss(w.d)} · ${esc(cat(w.type).kind)}</span></span>
@@ -36,35 +39,38 @@
     </li>`).join('');
 
   const count = k => KV.work.filter(w => w.type === k).length;
-  chips.innerHTML = [`<button class="chip on" data-f="all" aria-pressed="true">All<sup>${KV.work.length}</sup></button>`]
+  if (chips) chips.innerHTML = [`<button class="chip on" data-f="all" aria-pressed="true">All<sup>${KV.work.length}</sup></button>`]
     .concat(KV.categories.filter(c => count(c.key)).map(c => `<button class="chip" data-f="${c.key}" aria-pressed="false">${esc(c.label)}<sup>${count(c.key)}</sup></button>`)).join('');
 
   let filter = 'all', showAll = false;
   const visible = c => filter === 'all' ? (showAll || c.dataset.feat === '1') : c.dataset.type === filter;
   const syncMore = () => {
+    if (!moreBtn) return;
     moreBtn.parentElement.hidden = filter !== 'all';
     moreBtn.textContent = showAll ? 'Show featured only' : `Show all ${KV.work.length} videos`;
     moreBtn.setAttribute('aria-expanded', showAll);
   };
-  $$('.card', grid).forEach(c => { c.hidden = !visible(c); });
+  if (grid) $$('.card', grid).forEach(c => { c.hidden = !visible(c); });
   syncMore();
 
-  $('#wsFormats').innerHTML = KV.categories.filter(c => count(c.key)).map(c =>
+  if ($('#wsFormats')) { $('#wsFormats').innerHTML = KV.categories.filter(c => count(c.key)).map(c =>
     `<li><button type="button" class="ws-f" data-f="${c.key}"><span>${esc(c.label)}</span><b>${count(c.key)}</b></button></li>`).join('');
   $('#wsFormats').addEventListener('click', e => {
     const b = e.target.closest('.ws-f'); if (!b) return;
     const chip = $(`.chip[data-f="${b.dataset.f}"]`, chips); if (chip) chip.click();
-    const top = $('#work'); if (window.lenis) lenis.scrollTo(top, { offset: -70 }); else top.scrollIntoView();
-  });
+    const top = $('#work'); if (!top) return; if (window.lenis) lenis.scrollTo(top, { offset: -70 }); else top.scrollIntoView();
+  }); }
 
   const starRow = '<span class="stars" aria-label="5 out of 5 stars">★★★★★</span>';
-  $('#revGrid').innerHTML = KV.reviews.map(r => r.quote
+  const revGrid = $('#revGrid');
+  if (revGrid) revGrid.innerHTML = KV.reviews.slice(0, +(revGrid.dataset.limit || 0) || undefined).map(r => r.quote
     ? `<figure class="rev reveal${r.featured ? ' rev-main' : ''}">${starRow}<blockquote><p>${esc(r.quote)}</p></blockquote>
         <figcaption><span class="rev-av" aria-hidden="true">${esc(r.name[0])}</span><span><b>${esc(r.name)}</b><small>${esc(r.role)}</small></span><span class="rev-src">${esc(r.source)}</span></figcaption></figure>`
     : `<div class="rev rev-mini reveal">${starRow}<p><b>5.0</b>${esc(r.job)}</p><small>${esc(r.name)} · ${esc(r.source)}</small></div>`).join('');
 
-  $('#blogGrid').innerHTML = KV.posts.slice(0, 3).map(p => `
-    <li class="post reveal"><a href="blog/${esc(p.slug)}/">
+  if ($('#blogGrid')) $('#blogGrid').innerHTML = KV.posts.slice(0, 3).map(p => `
+    <li class="post reveal"><a href="${BASE}blog/${esc(p.slug)}/">
+      <img class="post-cover" src="${BASE}assets/img/covers/${esc(p.slug)}.svg" alt="" width="640" height="360" loading="lazy" decoding="async">
       <span class="post-tag">${esc(p.tag)}</span><h3>${esc(p.title)}</h3><p>${esc(p.excerpt)}</p>
       <span class="post-more">Read note <span aria-hidden="true">→</span></span>
     </a></li>`).join('');
@@ -84,20 +90,21 @@
       } });
     } else { done(); cards.forEach(c => { c.style.opacity = 1; }); }
   };
-  chips.addEventListener('click', e => {
+  if (chips) chips.addEventListener('click', e => {
     const b = e.target.closest('.chip'); if (!b) return;
     $$('.chip', chips).forEach(c => { c.classList.toggle('on', c === b); c.setAttribute('aria-pressed', c === b); });
     filter = b.dataset.f; applyFilter();
   });
-  moreBtn.addEventListener('click', () => { showAll = !showAll; applyFilter(); });
+  if (moreBtn) moreBtn.addEventListener('click', () => { showAll = !showAll; applyFilter(); });
   $$('.vt').forEach(b => b.addEventListener('click', () => {
     $$('.vt').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
-    grid.classList.toggle('is-list', b.dataset.view === 'list');
+    if (grid) grid.classList.toggle('is-list', b.dataset.view === 'list');
     if (hasGsap) ScrollTrigger.refresh();
   }));
 
   /* ---------- dialogs: player + reader ---------- */
   const player = $('#player'), screen = $('#playerScreen');
+  if (player) {
   const openDialog = dlg => { dlg.showModal(); if (window.lenis) lenis.stop(); };
   const closeDialog = dlg => { dlg.close(); };
   [player].forEach(dlg => {
@@ -105,7 +112,7 @@
     dlg.addEventListener('click', e => { if (e.target === dlg) closeDialog(dlg); });
     $('.mon-close', dlg).addEventListener('click', () => closeDialog(dlg));
   });
-  const fallbackHTML = w => `<div class="player-soon"><img src="assets/img/work/${esc(w.id)}.webp" alt="" onerror="this.remove()"><span class="ps-in"><span class="ps-dot" aria-hidden="true"></span><span>The preview viewer blocks YouTube. On the live site this plays right here.</span></span></div>`;
+  const fallbackHTML = w => `<div class="player-soon"><img src="${BASE}assets/img/work/${esc(w.id)}.webp" alt="" onerror="this.remove()"><span class="ps-in"><span class="ps-dot" aria-hidden="true"></span><span>The preview viewer blocks YouTube. On the live site this plays right here.</span></span></div>`;
   let queue = [], qi = 0;
   const showClip = () => {
     const w = queue[qi];
@@ -127,8 +134,8 @@
   $('.mon-nav.next', player).addEventListener('click', () => step(1));
   player.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
   const asClip = w => ({ ...w, meta: `${cat(w.type).kind} · ${w.v ? '9:16' : '16:9'} · ${mmss(w.d)}` });
-  $('#playerHire').addEventListener('click', () => { player.close(); const t = $('#hire'); setTimeout(() => { if (window.lenis) { lenis.start(); lenis.scrollTo(t, { offset: -70, duration: 1.2 }); } else t.scrollIntoView(); }, 60); });
-  grid.addEventListener('click', e => {
+  $('#playerHire').addEventListener('click', () => { player.close(); const t = $('#contact'); if (!t) { location.href = BASE + 'hire-video-editor/#contact'; return; } setTimeout(() => { if (window.lenis) { lenis.start(); lenis.scrollTo(t, { offset: -70, duration: 1.2 }); } else t.scrollIntoView(); }, 60); });
+  if (grid) grid.addEventListener('click', e => {
     const b = e.target.closest('.card-btn'); if (!b) return;
     const ids = $$('.card:not([hidden]) .card-btn', grid).map(x => x.dataset.id);
     const list = ids.map(id => asClip(KV.work.find(x => x.id === id)));
@@ -136,6 +143,7 @@
   });
   const reelBtn = $('#reelBtn');
   if (reelBtn) reelBtn.addEventListener('click', () => playVideo([{ id: KV.showreel, t: 'Showreel', meta: `Editing and motion design · 16:9 · ${mmss(KV.showreelLength)}` }], 0));
+  }
 
   /* ---------- contact choosers: email (Gmail, Outlook, app, copy) and phone (WhatsApp, call, copy) ---------- */
   {
@@ -182,14 +190,32 @@
     b.classList.add('done'); setTimeout(() => { b.textContent = t; b.classList.remove('done'); }, 2200);
   }));
 
+  /* hero client card: one client at a time, changes every 5 seconds, pauses on hover or focus */
+  {
+    const box = $('.hero-clients'), items = box ? $$('.hc', box) : [], dots = box ? $$('.hc-dots i', box) : [];
+    if (items.length > 1) {
+      let i = 0, paused = false;
+      const show = n => { items.forEach((el, k) => el.classList.toggle('is-on', k === n)); dots.forEach((el, k) => el.classList.toggle('on', k === n)); };
+      setInterval(() => { if (!paused && !d.hidden) { i = (i + 1) % items.length; show(i); } }, 5000);
+      ['pointerenter', 'focusin'].forEach(ev => box.addEventListener(ev, () => { paused = true; }));
+      ['pointerleave', 'focusout'].forEach(ev => box.addEventListener(ev, () => { paused = false; }));
+    }
+  }
+
+  /* timecode badge appears once the visitor scrolls past the hero */
+  const hudToggle = () => root.classList.toggle('past-hero', scrollY > innerHeight * .5);
+  addEventListener('scroll', hudToggle, { passive: true }); hudToggle();
+
   /* ---------- mobile menu ---------- */
   const burger = $('.burger'), menu = $('#mobileMenu');
   const setMenu = open => { burger.setAttribute('aria-expanded', open); menu.hidden = !open; if (window.lenis) open ? lenis.stop() : lenis.start(); };
-  burger.addEventListener('click', () => setMenu(menu.hidden));
-  menu.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  if (burger && menu && !isSub) {
+    burger.addEventListener('click', () => setMenu(menu.hidden));
+    menu.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  }
 
   /* ---------- starfield (drifts down, reacts to scroll speed + cursor) ---------- */
-  const cv = $('#stars'), ctx = cv.getContext('2d');
+  const cv = $('#stars'), ctx = cv && cv.getContext('2d');
   let W = 0, H = 0, stars = [], vel = 0, mx = 0, my = 0;
   const DPR = Math.min(devicePixelRatio || 1, 1.5);
   const sizeStars = () => {
@@ -211,6 +237,7 @@
       ctx.fillRect(px, py, r, r);
     }
   };
+  if (cv) {
   sizeStars();
   addEventListener('resize', () => { clearTimeout(sizeStars.t); sizeStars.t = setTimeout(sizeStars, 150); });
   if (reduce) drawStars(0);
@@ -219,6 +246,7 @@
     const loop = now => { const dt = Math.min(now - last, 50); last = now; vel *= 0.92; drawStars(dt); requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
     if (fine) addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
+  }
   }
 
   /* ---------- no GSAP or reduced motion: show everything and stop ---------- */
@@ -252,13 +280,13 @@
       tl.from('.status', { y: 20, opacity: 0, duration: .8 })
         .from('#heroTitle .wi', { yPercent: 110, duration: 1.2, stagger: .08 }, '-=.6')
         .from('.hero-sub, .hero-lede', { y: 24, opacity: 0, duration: 1, stagger: .1 }, '-=.9')
-        .from('.hero-cta .btn', { y: 20, opacity: 0, duration: .9, stagger: .08 }, '-=.8')
+        .fromTo('.hero-cta .btn', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .9, stagger: .08, clearProps: 'opacity' }, '-=.8')
         .from('.hero-proof li', { y: 16, opacity: 0, duration: .8, stagger: .08 }, '-=.6')
         .from('.frame', { clipPath: 'inset(100% 0 0 0 round 28px)', duration: 1.4, ease: 'expo.inOut' }, .1)
         .from('.frame img', { scale: 1.25, yPercent: 8, duration: 1.8 }, .4)
         .from('.halo', { opacity: 0, scale: .6, duration: 2 }, .4)
         .from('.tl-strip', { y: 40, opacity: 0, duration: 1 }, .9)
-        .from('.nav', { y: -30, opacity: 0, duration: 1 }, .3);
+        .fromTo('.nav', { y: -30, opacity: 0 }, { y: 0, opacity: 1, duration: 1, clearProps: 'transform,opacity' }, .3);
     };
 
     /* no preloader: play the hero intro straight away */
@@ -290,7 +318,7 @@
       nav.classList.toggle('is-hidden', s.direction === 1 && s.scroll() > 600 && menu.hidden);
     }, onLeaveBack: () => nav.classList.remove('is-scrolled', 'is-hidden') });
     $$('.nav-links a').forEach(a => {
-      const sec = $(a.getAttribute('href')); if (!sec) return;
+      const h = a.getAttribute('href'); if (!h.startsWith('#')) return; const sec = $(h); if (!sec) return;
       ScrollTrigger.create({ trigger: sec, start: 'top 50%', end: 'bottom 50%', onToggle: s => a.classList.toggle('is-active', s.isActive) });
     });
 
@@ -319,7 +347,11 @@
     $$('.reveal').forEach(el => revealIO.observe(el));
 
     /* counters */
+    /* The HTML carries the final numbers, so visitors and crawlers without JS never see zeros.
+       Only counters still below the fold are reset to 0 and counted up when they scroll into view. */
     $$('.count').forEach(el => {
+      if (el.getBoundingClientRect().top < innerHeight * 0.9) return;
+      el.textContent = '0';
       const o = { v: 0 };
       ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true,
         onEnter: () => gsap.to(o, { v: +el.dataset.to, duration: 1.8, ease: 'power3.out', onUpdate: () => { el.textContent = Math.round(o.v); } }) });
@@ -334,7 +366,7 @@
       tl.to('.proc-line i', { scaleX: 1, ease: 'none' });
       if (pin) tl.from(steps, { y: 60, opacity: .25, stagger: .25, ease: 'power2.out' }, 0);
     };
-    ScrollTrigger.matchMedia({ '(min-width: 1081px)': () => procAnim(true), '(max-width: 1080px)': () => procAnim(false) });
+    if ($('.process')) ScrollTrigger.matchMedia({ '(min-width: 1081px)': () => procAnim(true), '(max-width: 1080px)': () => procAnim(false) });
 
     /* contact headline */
     gsap.from('.contact-title .wi', { yPercent: 110, duration: 1.2, ease: EASE, stagger: .07, scrollTrigger: { trigger: '.contact-title', start: 'top 85%' } });
@@ -395,6 +427,7 @@ const W3F_KEY = 'e00becf5-90db-4c29-95ad-4a4c54c38567';
     if (ref.value.trim() && !/^https?:\/\//i.test(ref.value.trim())) ref.value = 'https://' + ref.value.trim();
     if (!ok) { say('Please fill in your name, a valid email and the project details.', 'err'); return; }
     if (f.querySelector('[name=_honey]').value) return;
+    if (/claude|anthropic/i.test(location.hostname) || !/^https?:$/.test(location.protocol)) { say('Preview only: this viewer blocks sending. On krishvasani.com this form emails Krish directly.', 'err'); return; }
     btn.disabled = true; say('Sending...');
     const v = n => (f.querySelector(`[name=${n}]`)?.value || '').trim();
     const payload = {
