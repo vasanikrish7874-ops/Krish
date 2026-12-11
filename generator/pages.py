@@ -1,5 +1,5 @@
 # Copy for the section pages (/about/, /work/, /services/, /process/, /faq/) and the homepage previews.
-# Only facts already on the site or confirmed by the owner. No prices, no Top Rated claim, no long dashes.
+# Only facts already on the site or confirmed by the owner. Prices only as set in PRICES (Dec 11 2026 spec). No Top Rated claim, no dashes.
 
 DESIGNATION = "Video Editor and Motion Graphics Designer"
 
@@ -37,12 +37,12 @@ PROCESS_INFO = [
 FAQ_ALL = [
     ("What kind of videos do you edit?", "[Short-form Reels, TikToks and YouTube Shorts](services/short-form-video-editing/), YouTube and long-form videos, [motion graphics](services/motion-graphics/), [SaaS and app explainers](services/saas-video-editing/), [UGC and paid social ads](services/ugc-ad-creative-editing/), [corporate and event videos](services/corporate-video-editing/), and [AI video](services/ai-video/)."),
     ("Do you work with clients outside India?", "Yes. I am based in Rajkot, India (UTC+5:30) and work remotely with brands, startups, agencies and creators worldwide. I plan reviews around your time zone."),
-    ("How do I hire you?", "Send a message through the [contact form on the hire page](hire-video-editor/), WhatsApp or email with your video idea, platform and deadline. You can also hire me through Upwork or Fiverr if you prefer platform payment protection."),
+    ("How do I work with you?", "Send a message through the [contact form on the hire page](hire-video-editor/), WhatsApp or email with your video idea, platform and deadline. You can also hire me through Upwork or Fiverr if you prefer platform payment protection."),
     ("What do you need from me to start?", "A short brief: the goal, the platform, the length, a few reference videos, and your raw footage or assets."),
     ("How do I send footage?", "Share a Google Drive, Dropbox or WeTransfer link. Organised folders make the edit faster."),
     ("How fast can you deliver?", "Simple short-form edits are often delivered in one to two days. Longer YouTube edits and custom motion graphics take longer. You get a clear timeline before we start."),
-    ("How much does it cost to hire a video editor?", "It depends on length, footage, motion graphics, revisions and turnaround. Share your brief and I will send a quote. Monthly batches lower the cost per video for regular content."),
-    ("Can I hire you for ongoing monthly editing?", "Yes. Many clients send footage every week and get a steady flow of edited videos in one consistent style."),
+    ("How much does a video cost?", "Short form edits start from $20 and SaaS videos run from $100 to $1000. See the full [pricing](about/#pricing) for every service. Final price depends on the video length, style and revisions. Monthly batches keep your style consistent and your schedule predictable."),
+    ("Can I work with you on ongoing monthly editing?", "Yes. Many clients send footage every week and get a steady flow of edited videos in one consistent style."),
     ("How many revisions do I get?", "We agree the number of revision rounds before starting. You send timestamped notes for each round, so every change is clear."),
     ("Do you add captions?", "Yes. Animated captions are included in [short-form edits](services/short-form-video-editing/), styled to match your brand and kept inside each platform's safe zone."),
     ("Can you turn a long video or podcast into short clips?", "Yes. I find the strongest moments, reframe them vertically, add a new hook and captions, and export each one as its own short. See [short-form video editing](services/short-form-video-editing/)."),
@@ -57,3 +57,47 @@ CLIENT_WORK = [
     ("DataX Connect", "Motion graphics, via Believe Edits", "Motion graphics reels for DataX Connect's Instagram and a recap of their DCAC event, built on the client's own fonts and colours.",
      [("Watch the reel", "https://www.youtube.com/shorts/jMC8F0A9l10"), ("Watch the DCAC recap", "https://www.youtube.com/shorts/h-Q3JeqKXQY")]),
 ]
+
+# ---------- Dec 11 2026 spec: prices, packages and client countries ----------
+# Only these numbers may appear on the site. Keys match SERVICES[*]["key"]; "long" has no service page.
+FLEX = "Final price depends on the video length, style and revisions. The upper end is not fixed, tell me your budget and we will discuss what works."
+PRICES = [
+    ("short", "Short form", "from $20"),
+    ("long", "Long form", "from $60 per 2 minutes"),
+    ("saas", "SaaS", "$100 to $1000"),
+    ("motion", "Motion graphics", "from $50"),
+    ("ai", "AI video", "from $30"),
+    ("ugc", "UGC and ad creative", "from $50"),
+    ("corporate", "Corporate videos", "from $100"),
+]
+PRICE = {k: v for k, _, v in PRICES}
+# (slug, name, price, line, bullets, contact form option, most popular)
+PACKAGES = [
+    ("short-form", "Short Form Pack", "from $20", "Reels, Shorts and TikTok edits.",
+     ["Hook in the first 3 seconds", "Captions and sound design", "Ready to post on every platform"], "Short-form video editing", False),
+    ("saas-demo", "SaaS Demo Pack", "$100 to $1000", "Product demos, explainers and onboarding videos.",
+     ["Script and pacing built for conversions", "Clean product visuals and motion", "Onboarding and feature videos"], "SaaS or product video", True),
+    ("long-form", "Long Form Pack", "from $60 per 2 minutes", "YouTube videos, podcasts and interviews.",
+     ["Retention editing that holds viewers", "B-roll, captions and sound", "Chapters included"], "YouTube or long-form editing", False),
+    ("motion-graphics", "Motion Graphics Pack", "from $50", "Logo animation, kinetic typography and titles.",
+     ["Logo animation and intros", "Kinetic typography and titles", "Custom animation for your brand"], "Motion graphics", False),
+    ("ugc-ads", "UGC and Ad Pack", "from $50", "Ad creatives and UGC videos for paid campaigns.",
+     ["Hook variations for testing", "Scroll stopping first 3 seconds", "Multiple ad variants from one idea"], "UGC or ad creatives", False),
+    ("corporate", "Corporate Pack", "from $100", "Brand videos, internal videos and event recaps.",
+     ["Brand films and company stories", "Internal and training videos", "Event recaps and highlights"], "Corporate or event video", False),
+    ("ai-video", "AI Video Pack", "from $30", "AI assisted video and avatar videos.",
+     ["AI avatar and spokesperson videos", "AI B-roll and visuals", "Human editing finish on every video"], "AI video", False),
+]
+LANGUAGES = "English, Hindi, Gujarati, German, French, Italian, Danish, Dutch, Luxembourgish, Korean, Swedish, Māori, Mandarin, Malay, Tamil, Norwegian, Finnish, Spanish, Portuguese, Japanese, Arabic"
+COUNTRIES = [
+    ("in", "India", "Hindi, English, Gujarati"), ("us", "United States", "English"), ("ch", "Switzerland", "German, French, Italian"),
+    ("gb", "United Kingdom", "English"), ("au", "Australia", "English"), ("ca", "Canada", "English, French"),
+    ("de", "Germany", "German"), ("dk", "Denmark", "Danish"), ("nl", "Netherlands", "Dutch"),
+    ("lu", "Luxembourg", "Luxembourgish, French, German"), ("fr", "France", "French"), ("at", "Austria", "German"),
+    ("kr", "South Korea", "Korean"), ("be", "Belgium", "Dutch, French, German"), ("sg", "Singapore", "English, Mandarin, Malay, Tamil"),
+    ("se", "Sweden", "Swedish"), ("nz", "New Zealand", "English, Māori"), ("ie", "Ireland", "English"),
+    ("no", "Norway", "Norwegian"), ("fi", "Finland", "Finnish"), ("es", "Spain", "Spanish"),
+    ("it", "Italy", "Italian"), ("pt", "Portugal", "Portuguese"), ("jp", "Japan", "Japanese"),
+    ("ae", "United Arab Emirates", "Arabic, English"),
+]
+assert len(COUNTRIES) == 25

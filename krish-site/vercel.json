@@ -2,13 +2,145 @@
   "cleanUrls": false,
   "trailingSlash": true,
   "redirects": [
-    { "source": "/blog/freelance-video-editor-rates-2026/", "destination": "/blog/how-much-does-a-video-editor-cost/", "permanent": true },
-    { "source": "/blog/affordable-video-editing-what-you-get/", "destination": "/blog/video-editing-packages-explained/", "permanent": true },
-    { "source": "/blog/caption-styles-for-short-form/", "destination": "/blog/animated-caption-timing/", "permanent": true },
-    { "source": "/blog/motion-graphics-for-saas/", "destination": "/blog/saas-explainer-video-guide/", "permanent": true }
+    {
+      "source": "/blog/caption-styles-for-short-form/",
+      "destination": "/blog/animated-caption-timing/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/motion-graphics-for-saas/",
+      "destination": "/blog/saas-explainer-video-guide/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/how-much-does-a-video-editor-cost/",
+      "destination": "/hire-video-editor/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/video-editing-packages-explained/",
+      "destination": "/services/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/hire-video-editor-from-india/",
+      "destination": "/about/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/fiverr-vs-upwork-vs-direct-video-editor/",
+      "destination": "/hire-video-editor/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/freelance-video-editor-vs-agency/",
+      "destination": "/hire-video-editor/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/monthly-video-editing-retainer/",
+      "destination": "/services/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/outsource-video-editing-guide/",
+      "destination": "/hire-video-editor/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/in-house-vs-freelance-video-editor/",
+      "destination": "/hire-video-editor/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/motion-graphics-templates-vs-custom/",
+      "destination": "/services/motion-graphics/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/paid-test-project-for-video-editors/",
+      "destination": "/hire-video-editor/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/how-to-hire-a-video-editor/",
+      "destination": "/hire-video-editor/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/hire-short-form-video-editor/",
+      "destination": "/services/short-form-video-editing/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/hire-youtube-video-editor/",
+      "destination": "/services/short-form-video-editing/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/hire-motion-graphics-designer/",
+      "destination": "/services/motion-graphics/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/hire-ugc-video-editor/",
+      "destination": "/services/ugc-ad-creative-editing/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/hire-podcast-video-editor/",
+      "destination": "/services/short-form-video-editing/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/questions-to-ask-before-hiring-a-video-editor/",
+      "destination": "/hire-video-editor/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/video-editor-job-description-template/",
+      "destination": "/hire-video-editor/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/red-flags-when-hiring-a-video-editor/",
+      "destination": "/hire-video-editor/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/video-editor-vs-videographer/",
+      "destination": "/services/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/freelance-video-editor-rates-2026/",
+      "destination": "/hire-video-editor/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/affordable-video-editing-what-you-get/",
+      "destination": "/services/",
+      "permanent": true
+    }
   ],
   "headers": [
-    { "source": "/assets/(fonts|img)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
-    { "source": "/assets/(css|js)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }] }
+    {
+      "source": "/assets/(fonts|img)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(css|js)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    }
   ]
 }

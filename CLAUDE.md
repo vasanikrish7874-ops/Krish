@@ -39,3 +39,11 @@ Do not repeat a full SEO audit unless the owner asks for one.
 
 - No em dashes in site copy. Do not name employers or schools on the site.
 - Keep `llms.txt` guide counts and links in step with the live posts.
+
+## Dec 11 2026 update rules
+- Prices appear only as set in `PRICES` and `PACKAGES` in `generator/pages.py` (About #pricing, Services #packages, a price line near each service page CTA). The flexible price line is `FLEX`. Never add other numbers.
+- Banned words anywhere on the site (titles, meta, headings, body): cheap, cheapest, affordable, budget, low cost, low price, inexpensive, bargain, discount, free, save money, cost cutting, plus "hire from India" cost framing, "without paying agency rates" and "tight budget". The contact form field label "Budget" and the `FLEX` line are the only exceptions.
+- Visible buttons and headings say "Work with me", never "Hire". URLs keep `hire-video-editor/`.
+- Package buttons link to `hire-video-editor/?package=<slug>`; `main.js` fills service, project details, budget and a hidden package field, and shows a WhatsApp fallback if sending fails.
+- 20 posts were removed on Dec 11 2026 (`REMOVED` in `gen.py`); each 308 redirects to the page listed there and in `vercel.json`. Never link to them.
+- Flags in `krish-site/assets/img/flags/` come from the MIT licensed flag-icons package.

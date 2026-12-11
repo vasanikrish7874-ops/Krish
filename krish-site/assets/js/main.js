@@ -414,6 +414,25 @@ const W3F_KEY = 'e00becf5-90db-4c29-95ad-4a4c54c38567';
   const want = SVC[new URLSearchParams(location.search).get('service')];
   const sel = f.querySelector('[name=service]');
   if (want && sel && [...sel.options].some(o => o.value === want || o.text === want)) sel.value = want;
+  /* arriving from a package card (?package=saas-demo): fill service, details and budget, then show the form */
+  const PKG = { 'short-form': { svc: 'Short-form video editing', name: 'Short Form Pack', price: 'from $20' }, 'saas-demo': { svc: 'SaaS or product video', name: 'SaaS Demo Pack', price: '$100 to $1000' }, 'long-form': { svc: 'YouTube or long-form editing', name: 'Long Form Pack', price: 'from $60 per 2 minutes' }, 'motion-graphics': { svc: 'Motion graphics', name: 'Motion Graphics Pack', price: 'from $50' }, 'ugc-ads': { svc: 'UGC or ad creatives', name: 'UGC and Ad Pack', price: 'from $50' }, 'corporate': { svc: 'Corporate or event video', name: 'Corporate Pack', price: 'from $100' }, 'ai-video': { svc: 'AI video', name: 'AI Video Pack', price: 'from $30' } };
+  const pk = PKG[new URLSearchParams(location.search).get('package')];
+  if (pk) {
+    if (sel && [...sel.options].some(o => o.text === pk.svc)) sel.value = pk.svc;
+    const msg = f.querySelector('[name=message]'), bud = f.querySelector('[name=budget]'), pkf = f.querySelector('[name=package]');
+    if (msg && !msg.value.trim()) msg.value = 'Package: ' + pk.name + ' (' + pk.price + '). ';
+    if (bud && !bud.value.trim()) bud.value = pk.price;
+    if (pkf) pkf.value = pk.name + ' (' + pk.price + ')';
+    const go = () => { const t = document.getElementById('contact'); if (!t) return; if (window.lenis) lenis.scrollTo(t, { offset: -70, duration: 1.1 }); else t.scrollIntoView(); };
+    if (document.readyState === 'complete') setTimeout(go, 400); else addEventListener('load', () => setTimeout(go, 400));
+  }
+  const WA_FALLBACK = 'https://wa.me/917874239879?text=' + encodeURIComponent('Hi Krish, the contact form on your site did not send. My project: ');
+  const fail = (t) => {
+    say(t, 'err');
+    const a = document.createElement('a');
+    a.className = 'btn btn-sm cf-wa'; a.href = WA_FALLBACK; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Send it on WhatsApp instead';
+    status.append(' ', a);
+  };
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     f.querySelectorAll('.cf-field').forEach(l => l.classList.remove('is-bad'));
@@ -435,7 +454,7 @@ const W3F_KEY = 'e00becf5-90db-4c29-95ad-4a4c54c38567';
       subject: 'New project enquiry from ' + v('name') + ' (krishvasani.com)',
       from_name: 'krishvasani.com',
       replyto: v('email'),
-      Name: v('name'), Email: v('email'), Service: v('service'),
+      Name: v('name'), Email: v('email'), Service: v('service'), Package: v('package') || '-',
       Budget: v('budget') || '-', Reference: v('reference') || '-', Message: v('message'),
       botcheck: ''
     };
@@ -449,7 +468,7 @@ const W3F_KEY = 'e00becf5-90db-4c29-95ad-4a4c54c38567';
       if (!r.ok || !j.success) throw new Error(j.message || 'failed');
       f.reset(); say('Message sent! Thanks, I will reply within 24 hours.', 'ok');
     } catch (err) {
-      say('Could not send right now. Please email vasanikrish7874@gmail.com or WhatsApp +91 78742 39879.', 'err');
+      fail('Could not send right now. Please try again, email vasanikrish7874@gmail.com, or send it on WhatsApp.');
     } finally { clearTimeout(t); btn.disabled = false; }
   });
 })();

@@ -78,7 +78,7 @@ window.KV = {
 
   /* Real reviews only, copied from public profiles. */
   reviews: [
-    { quote: "Very Cooperatve and easily understands the requirements.",
+    { quote: "Very Cooperative and easily understands the requirements.",
       name: "devdeep0111", role: "Client, India", source: "Fiverr", job: "Social media videos", featured: true },
     { name: "Hingly", source: "Upwork", job: "Promo videos for a reading app" },
     { name: "Mobile game studio", source: "Upwork", job: "Ad creatives for a mobile game" },
@@ -112,7 +112,7 @@ window.KV = {
       excerpt: "Same footage, different rules. What changes between a Reel and a YouTube video."
     },
     {
-      slug: "how-to-brief-a-video-editor", tag: "Hiring",
+      slug: "how-to-brief-a-video-editor", tag: "Working with an editor",
       title: "How to brief a video editor",
       excerpt: "A good brief saves days. This is what I ask every client for."
     }

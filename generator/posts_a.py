@@ -148,6 +148,6 @@ P("video-editing-turnaround-time", "Hiring",
   [("What slows an edit down", [["Large amounts of raw footage to review.", "Custom animation and illustration.", "Unclear briefs that need extra rounds.", "Slow feedback between versions."]]),
    ("What speeds it up", [["A clear brief with references.", "Organised footage and assets.", "One person giving consolidated feedback.", "Reusable templates for repeat formats."]]),
    ("Plan with buffers", ["Build in time for at least one round of changes before your publish date. Asking for a first draft a few days early takes pressure off everyone."]),
-   ("Rush delivery", ["Most editors can rush when needed, but it usually costs extra and leaves less room for polish. Planning ahead gets you a better video for the same budget."])],
+   ("Rush delivery", ["Most editors can rush when needed, but it usually costs extra and leaves less room for polish. Planning ahead gets you a better, more polished video."])],
   ["Short-form is fastest, custom animation takes longest.", "Clear briefs and quick feedback speed things up.", "Leave time for one revision round.", "Rush work costs more and leaves less polish."]),
 ]

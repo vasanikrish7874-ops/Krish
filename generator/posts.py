@@ -65,7 +65,7 @@ POSTS = [
   ("Guide the eye", ["Every motion should point at the next important thing. Highlights, zooms into a button, a cursor that clicks with purpose, and kinetic type for the key benefit all lead the viewer through the flow."]),
   ("One idea per scene", ["Trying to show every feature makes a video forgettable. I pick the few features that matter most to the target customer and give each one its own short scene with one clear message."]),
   ("Formats a SaaS team needs", [["A launch or hero video for the website and Product Hunt.", "Short feature clips for social and changelogs.", "Vertical cuts for Reels, Shorts and LinkedIn.", "Ad versions with different hooks for testing."]]),
-  ("End with one action", ["Finish on a single, clear next step: start a free trial, book a demo or join a waitlist. One call to action converts better than three competing ones."]),
+  ("End with one action", ["Finish on a single, clear next step: start a trial, book a demo or join a waitlist. One call to action converts better than three competing ones."]),
 ],
 "takeaways": ["Open on the customer's problem.", "Rebuild UI simply instead of using raw recordings.", "Use motion to guide the eye.", "One message per scene, one call to action at the end."],
 },
@@ -89,7 +89,7 @@ POSTS = [
 {
 "slug": "how-to-brief-a-video-editor",
 "tag": "Hiring",
-"title": "How to Brief a Video Editor (Free Checklist)",
+"title": "How to Brief a Video Editor (Checklist and Template)",
 "h1": "How to brief a video editor",
 "desc": "A simple checklist for briefing a freelance video editor: goal, platform, length, references, footage, brand assets and how feedback will work.",
 "lede": "A good brief saves days of back and forth. This is what I ask every client for.",
