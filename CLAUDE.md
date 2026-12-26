@@ -47,3 +47,9 @@ Do not repeat a full SEO audit unless the owner asks for one.
 - Package buttons link to `hire-video-editor/?package=<slug>`; `main.js` fills service, project details, budget and a hidden package field, and shows a WhatsApp fallback if sending fails.
 - 20 posts were removed on Dec 11 2026 (`REMOVED` in `gen.py`); each 308 redirects to the page listed there and in `vercel.json`. Never link to them.
 - Flags in `krish-site/assets/img/flags/` come from the MIT licensed flag-icons package.
+
+## Dec 26 2026 update rules
+- 20 premium posts live from Krish's drafts in generator/posts_p.py (POSTS_P, date 2026-12-26). Bodies are kept as written. They have no Quick answer box or Key takeaways (answer and takeaways are None); "intro" holds the opening paragraphs after the lede.
+- Existing posts' "Keep reading" lists, the hire page guides list and the hire page industry list draw only from posts that existed before Dec 26, so adding posts does not change older pages.
+- Social links: SOCIALS (round icon buttons) gained X, Hashnode and GitHub; PROFILES ("Find me on") gained X, Behance, Hashnode, Quora, Reddit and GitHub at the end. Tile icons are official Simple Icons glyphs (CC0) in assets/img/icons; button icons are symbols in sprite_data.py.
+- Outside links in post text are allowed only for URLs listed in EXT_LINKS in gen.py (currently the Flowjam guide in saas-onboarding-videos).

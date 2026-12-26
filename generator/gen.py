@@ -11,13 +11,15 @@ from posts_h import POSTS_H
 from posts_i import POSTS_I
 from posts_j import POSTS_J
 from posts_k import POSTS_K
+from posts_p import POSTS_P
 for _p in OLD: _p.setdefault("date", "2026-11-23")
 NEW = POSTS_A + POSTS_B + POSTS_C + POSTS_D + POSTS_E
 for _p in NEW: _p.setdefault("date", "2026-11-27")
 NEW2 = POSTS_F + POSTS_G + POSTS_H + POSTS_I + POSTS_J
 for _p in NEW2: _p.setdefault("date", "2026-11-28")
 for _p in POSTS_K: _p.setdefault("date", "2026-12-05")
-POSTS = POSTS_K + NEW + NEW2 + OLD
+for _p in POSTS_P: _p.setdefault("date", "2026-12-26")
+POSTS = POSTS_P + POSTS_K + NEW + NEW2 + OLD
 _seen = set()
 for _p in POSTS:
     assert _p["slug"] not in _seen, _p["slug"]; _seen.add(_p["slug"])
@@ -148,6 +150,9 @@ SOCIALS = [
   ("fv", "Fiverr", "https://www.fiverr.com/vasanikrish"),
   ("qu", "Quora", "https://www.quora.com/profile/Krish-Vasani-7/"),
   ("rd", "Reddit", "https://www.reddit.com/user/Krish_Vasani/"),
+  ("x", "X", "https://x.com/VasaniKrish_21"),
+  ("hn", "Hashnode", "https://hashnode.com/@krishvasani"),
+  ("gh", "GitHub", "https://github.com/vasanikrish7874-ops"),
 ]
 PROFILES = [
   ("dev.to", "https://dev.to/vasanikrish"), ("Medium", "https://medium.com/@krishvasani"), ("Substack", "https://substack.com/@krishvasani78"),
@@ -155,10 +160,13 @@ PROFILES = [
   ("Dribbble", "https://dribbble.com/krishvasani"), ("Pexels", "https://www.pexels.com/@krish-vasani-2152172680/"), ("Pinterest", "https://in.pinterest.com/krishvasani08/"),
   ("Vimeo", "https://vimeo.com/user266377606"), ("Muzli Me", "https://me.muz.li/krishvasani"), ("Indie Hackers", "https://www.indiehackers.com/krishvasani"),
   ("Flipboard", "https://flipboard.com/@krishvasani"), ("Google Sites", "https://sites.google.com/view/krishvasani/home"), ("Contra", "https://contra.com/krish_vasani_quibfqm2"),
+  ("X", "https://x.com/VasaniKrish_21"), ("Behance", "https://www.behance.net/krishvasani"), ("Hashnode", "https://hashnode.com/@krishvasani"),
+  ("Quora", "https://www.quora.com/profile/Krish-Vasani-7/"), ("Reddit", "https://www.reddit.com/user/Krish_Vasani/"), ("GitHub", "https://github.com/vasanikrish7874-ops"),
 ]
 ICON_FILE = {"dev.to": "dev-to", "Medium": "medium", "Substack": "substack", "Blogger": "blogger", "WordPress.com": "wordpress", "Stage 32": "stage-32",
   "Dribbble": "dribbble", "Pexels": "pexels", "Pinterest": "pinterest", "Vimeo": "vimeo", "Muzli Me": "muzli", "Indie Hackers": "indie-hackers",
   "Flipboard": "flipboard", "Google Sites": "google-sites", "Contra": "contra",
+  "X": "x", "Behance": "behance", "Hashnode": "hashnode", "Quora": "quora", "Reddit": "reddit", "GitHub": "github",
   "After Effects": "after-effects", "Premiere Pro": "premiere-pro", "DaVinci Resolve": "davinci-resolve", "Photoshop": "photoshop", "Illustrator": "illustrator",
   "CapCut": "capcut", "Higgsfield": "higgsfield", "Google Flow": "google-flow", "ElevenLabs": "elevenlabs", "Kling AI": "kling-ai"}
 def ico(name, p="", cls="bico"):
@@ -269,9 +277,15 @@ def rich(text, p):
         if kind == "blog": assert slug in LIVE, ("link target is not a live post", m.group(2))
         elif kind == "services": assert slug in SVC_SLUGS, ("link target is not a service page", m.group(2))
         return f'<a href="{p}{m.group(2)}">{m.group(1)}</a>'
-    return LINK_RE.sub(rep, E(text))
+    return EXT_RE.sub(ext, LINK_RE.sub(rep, E(text)))
+# Outside links are allowed only for the exact URLs listed here.
+EXT_LINKS = {"https://www.flowjam.com/blog/ai-onboarding-videos"}
+EXT_RE = re.compile(r"\[([^\]]+)\]\((https://[^)\s]+)\)")
+def ext(m):
+    assert m.group(2) in EXT_LINKS, ("outside link not in EXT_LINKS", m.group(2))
+    return f'<a href="{m.group(2)}" target="_blank" rel="noopener">{m.group(1)}</a>'
 def plain(text):
-    return LINK_RE.sub(lambda m: m.group(1), text)
+    return EXT_RE.sub(lambda m: m.group(1), LINK_RE.sub(lambda m: m.group(1), text))
 
 def linkify(text, link, p):
     """Escape text (with link markup), then wrap the first whole-phrase match of link[0] in an internal link (once per post)."""
@@ -289,13 +303,16 @@ def block(b, link=None, p=""):
         return "<ul class=\"art-list\">" + "".join(f"<li>{linkify(x, link, p)}</li>" for x in b) + "</ul>"
     return f"<p>{linkify(b, link, p)}</p>"
 
+def TK(t):
+    if not t: return ""
+    return '<section class="takeaways" aria-labelledby="tk"><h2 id="tk">Key takeaways</h2><ul>' + "".join(f"<li>{E(x)}</li>" for x in t) + '</ul></section>'
 def slugify(s): return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 # ---------- post pages ----------
 for i, po in enumerate(POSTS):
     p = "../../"
     url = f"{BASE}blog/{po['slug']}/"
-    words = sum(len(plain(x if isinstance(x, str) else " ".join(x)).split()) for _, bs in po["sections"] for x in bs) + len(po["answer"].split())
+    words = sum(len(plain(x if isinstance(x, str) else " ".join(x)).split()) for _, bs in po["sections"] for x in bs) + sum(len(plain(x).split()) for x in po.get("intro") or []) + len((po["answer"] or "").split())
     modified = po.get("updated", po["date"])
     mins = max(2, round(words / 220))
     schema = {"@context": "https://schema.org", "@graph": [
@@ -315,8 +332,11 @@ for i, po in enumerate(POSTS):
         link = {"phrase": _ph, "href": _href, "done": False}
     body = "".join(f'<h2 id="{slugify(h)}">{E(h)}</h2>' + "".join(block(b, link, p) for b in bs) for h, bs in po["sections"])
     assert link is None or link["done"], ("inline link phrase not found", po["slug"], link)
-    same = [r for r in POSTS if r["tag"] == po["tag"] and r is not po]
-    rest = [POSTS[(i + k) % len(POSTS)] for k in range(1, len(POSTS))]
+    # Existing posts keep their related lists as before: they draw only from the posts that existed before Dec 26.
+    _pool = POSTS if po in POSTS_P else [r for r in POSTS if r not in POSTS_P]
+    _i = _pool.index(po)
+    same = [r for r in _pool if r["tag"] == po["tag"] and r is not po]
+    rest = [_pool[(_i + k) % len(_pool)] for k in range(1, len(_pool))]
     related = [r for r in POSTS if r["slug"] in RELATED.get(po["slug"], [])]
     related.sort(key=lambda r: RELATED[po["slug"]].index(r["slug"]))
     for r in same + rest:
@@ -334,12 +354,12 @@ for i, po in enumerate(POSTS):
       <p class="art-meta"><span>By Krish Vasani</span><span>{mins} min read</span><time datetime="{po["date"]}">{nice_date(po["date"])}</time>{f'<span>Updated <time datetime="{modified}">{nice_date(modified)}</time></span>' if modified != po["date"] else ""}</p>
     </header>
     <figure class="art-cover">{cover_img(p, po["slug"], "art-cover-img")}</figure>
-    <aside class="answer" aria-label="Quick answer"><b>Quick answer</b><p>{E(po["answer"])}</p></aside>
+    {f'<aside class="answer" aria-label="Quick answer"><b>Quick answer</b><p>{E(po["answer"])}</p></aside>' if po["answer"] else ""}
     <div class="art-grid">
       <nav class="toc" aria-label="On this page"><b>On this page</b><ol>{toc}</ol></nav>
       <div class="art-body">
-        {body}
-        <section class="takeaways" aria-labelledby="tk"><h2 id="tk">Key takeaways</h2><ul>{"".join(f"<li>{E(t)}</li>" for t in po["takeaways"])}</ul></section>
+        {"".join(block(b, link, p) for b in po.get("intro") or [])}{body}
+        {TK(po["takeaways"])}
         <section class="art-cta"><h2>Need an editor who does this for you?</h2><p>I edit short-form, motion graphics, SaaS and ad videos for clients worldwide.</p><div class="hero-cta"><a class="btn" href="{p}hire-video-editor/">Work with me <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="{p}work/">See the work</a></div></section>
       </div>
     </div>
@@ -716,8 +736,8 @@ schema_extra = [
    "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Video editing services", "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": sv["name"], "url": f"{BASE}services/{sv['slug']}/"}} for sv in SERVICES]}},
   {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in HFAQ]}]
 svc_links = "".join(f'<li><a href="{p}services/{sv["slug"]}/">{E(sv["name"])} <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>' for sv in SERVICES)
-guides = [po for po in POSTS if po["tag"] == "Working with an editor"][:8]
-industry_links = "".join(f'<li><a href="{p}blog/{g["slug"]}/">{E(g["h1"])} <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>' for g in POSTS if g["tag"] == "Industries")
+guides = [po for po in POSTS if po["tag"] == "Working with an editor" and po not in POSTS_P][:8]
+industry_links = "".join(f'<li><a href="{p}blog/{g["slug"]}/">{E(g["h1"])} <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>' for g in POSTS if g["tag"] == "Industries" and g not in POSTS_P)
 guide_links = "".join(f'<li><a href="{p}blog/{g["slug"]}/">{E(g["h1"])} <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>' for g in guides)
 HIRE_WORK = {"KsOgqJzylMQ": "App promo ad", "vjyM86us8qY": "UGC demo", "jMC8F0A9l10": "Motion graphics", "h-Q3JeqKXQY": "Event recap"}
 hire_cards = "".join(card(VBYID[i], p, HIRE_WORK) for i in HIRE_WORK)

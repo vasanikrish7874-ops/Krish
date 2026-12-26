@@ -966,3 +966,5 @@ h2.h3,.page-band h2.h3{font-size:clamp(20px,1.8vw,26px);line-height:1.2}
 .svc-price b{font:700 clamp(22px,2vw,28px)/1.2 var(--display);color:var(--acc)}
 .svc-price .price-flex{margin:8px 0 10px;font-size:14.5px}
 .cf-status .cf-wa{margin-left:6px;vertical-align:middle}
+
+.soc-x:hover,.soc-x:focus-visible{background:#000}.soc-hn:hover,.soc-hn:focus-visible{background:#2962ff}.soc-gh:hover,.soc-gh:focus-visible{background:#181717}
